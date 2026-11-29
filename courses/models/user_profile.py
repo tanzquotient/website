@@ -386,7 +386,13 @@ class UserProfile(Model):
             + self.get_current_teaching_courses_as_substitute()
         )
         today = date.today()
-        courses.sort(key=lambda c: (today - c.get_first_lesson_date(), c.type.title))
+        courses.sort(
+            key=lambda c: (
+                1 if c.is_over() else 0,
+                today - c.get_first_lesson_date(),
+                c.type.title,
+            )
+        )
         return courses
 
     #################
