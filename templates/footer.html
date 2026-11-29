@@ -28,8 +28,8 @@
                         <p class="follow-me-icons">
                             <a class="text-light me-2 fs-2" href="https://www.facebook.com/tanzquotient" target="_blank"><i class="bi bi-facebook"></i></a>
                             <a class="text-light me-2 fs-2" href="https://www.instagram.com/tanzquotient" target="_blank"><i class="bi bi-instagram"></i></a>
-                            <!-- Having the whatsapp link here is fine, as it is public anyway --->
-                            <a class="text-light me-2 fs-2" href="https://chat.whatsapp.com/Gv34s0nEdyV0j9pTjWNfSX?mmode=wwt" target="_blank"><i class="bi bi-whatsapp"></i></a>
+                            <!-- Protected short link (requires login), so the invite link stays current and members-only -->
+                            <a class="text-light me-2 fs-2" href="{% url 'url_shortener:redirect' 'e66oDBRe' %}" target="_blank"><i class="bi bi-whatsapp"></i></a>
                             <a class="text-light me-2 fs-2" href="https://github.com/tanzquotient/website" target="_blank"><i class="bi bi-github"></i></a>
                         </p>
                     </div>
