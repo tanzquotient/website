@@ -269,7 +269,7 @@
             $('#calendar').bsCalendar({
                 startView: _calView,
                 startWeekOnSunday: false,
-                startDate: _calDate ? moment(_calDate).toDate() : moment().startOf('week').toDate(),
+                startDate: _calDate ? moment(_calDate).toDate() : new Date(),
                 showAddButton: false,
                 navigateOnWheel: false,
                 locale: 'en-GB',
@@ -369,7 +369,12 @@
                     }
 
                     const selectedRoomIds = parseRoomIdsFromRequest(requestData).length ? parseRoomIdsFromRequest(requestData) : parseRoomIdsFromLocation();
-                    if (requestData.fromDate) { _calDate = requestData.fromDate; syncCalendarUrl(); }
+                    if (requestData.fromDate) {
+                        _calDate = requestData.view === 'month'
+                            ? moment(requestData.fromDate).add(6, 'days').startOf('month').format('YYYY-MM-DD')
+                            : requestData.fromDate;
+                        syncCalendarUrl();
+                    }
                     const titleEl = document.getElementById('calendar-title');
                     if (titleEl) {
                         if (selectedRoomIds.length === 1) {
