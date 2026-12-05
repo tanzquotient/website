@@ -631,9 +631,8 @@ if not DEBUG:
             RedisIntegration(),
         ],
         environment=environ["TQ_ENVIRONMENT"],
-        # If you wish to associate users to errors (assuming you are using
-        # django.contrib.auth) you may enable sending PII data.
-        send_default_pii=True,
+        # sentry-sdk 3.x: user identity collection replaces send_default_pii
+        data_collection={"user_info": True},
     )
 
 ########
