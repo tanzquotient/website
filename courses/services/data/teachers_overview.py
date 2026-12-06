@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.utils.translation import gettext_lazy as _
 
 from courses.models import LessonOccurrence
+from utils.tables.cell import Cell
 
 
 def get_teachers_overview_data() -> list[list]:
@@ -36,7 +37,7 @@ def get_teachers_overview_data() -> list[list]:
     for t, t_data in teachers_data.items():
         rows.append(
             [t.first_name, t.last_name]
-            + [round(t_data[y], 2) or "-" for y in years]
+            + [round(t_data[y], 2) or Cell("-", 0) for y in years]
             + [
                 len(years) - list(t_data.values()).count(Decimal(0)),
                 round(sum(t_data.values(), Decimal(0)), 2),

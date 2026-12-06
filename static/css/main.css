@@ -140,3 +140,11 @@ textarea:user-invalid {
     --bs-btn-disabled-border-color: #1aa179;
     --bs-gradient: none;
 }
+/* Sortable tables (snippets/table.html): stripe only the rows the filters leave visible */
+.table-striped.sortable > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-bg-type: initial;
+}
+
+.table-striped.sortable > tbody > tr:nth-child(odd of :not([hidden])) > * {
+    --bs-table-bg-type: var(--bs-table-striped-bg);
+}

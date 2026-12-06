@@ -2460,6 +2460,34 @@ msgstr "Nicht bestätigt"
 msgid "Teachers overview"
 msgstr "Übersicht Lehrer:innen"
 
+#: templates/snippets/table.html
+msgid "Filter"
+msgstr "Filter"
+
+#: templates/snippets/table.html
+msgid "Clear filter"
+msgstr "Filter zurücksetzen"
+
+#: templates/snippets/table.html
+msgid "Filter…"
+msgstr "Filtern…"
+
+#: templates/snippets/table.html
+msgid "min"
+msgstr "min"
+
+#: templates/snippets/table.html
+msgid "max"
+msgstr "max"
+
+#: templates/snippets/table.html
+msgid "to"
+msgstr "bis"
+
+#: templates/snippets/table.html
+msgid "The last row shows the totals of all rows, not only the filtered ones."
+msgstr "Die letzte Zeile zeigt die Summen aller Zeilen, nicht nur der gefilterten."
+
 #: courses/views.py:447
 msgid "By subscription status"
 msgstr "Nach Anmeldungsstatus"

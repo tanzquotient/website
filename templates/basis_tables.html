@@ -1,0 +1,27 @@
+{% extends "basis_no_header.html" %}
+{% load static sekizai_tags %}
+
+{% comment %}
+    Base for pages with tables rendered by {% table %} (snippets/table.html):
+    loads what makes them sortable and filterable. Sekizai places the assets in
+    basis.html's css/js blocks; the "scripts" block only hosts the tags, so pages
+    overriding it must include {{ block.super }}.
+{% endcomment %}
+
+{% block scripts %}
+    {{ block.super }}
+    {% addtoblock "css" %}
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/sortable-tablesort@4.1.7/dist/sortable-base.min.css"
+              integrity="sha384-E59S7jQjZiYbeL3UQDX2SpcwbOx+tIKIVLjQMi/QENGFSG7MoMhNpBu/bzJtAtt8"
+              crossorigin="anonymous">
+    {% endaddtoblock %}
+    {% addtoblock "js" %}
+        <script src="https://cdn.jsdelivr.net/npm/sortable-tablesort@4.1.7/dist/sortable.min.js"
+                integrity="sha384-KJBzhWbOFhju6N4Bbl034ASSL8K5GirZoHBt0hZTiPcEKUUmzt5N2TIyg7bu5/AF"
+                crossorigin="anonymous"></script>
+    {% endaddtoblock %}
+    {% addtoblock "js" %}
+        <script src="{% static "js/tables.js" %}"></script>
+    {% endaddtoblock %}
+{% endblock %}

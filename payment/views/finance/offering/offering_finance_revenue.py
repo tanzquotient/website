@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from courses.models import CourseSubscriptionType, LessonOccurrenceTeach, Offering
 from utils import export
+from utils.tables.cell import Cell
 
 
 def get_data(offering: Offering):
@@ -69,9 +70,9 @@ def get_data(offering: Offering):
 
         row = (
             [row[0]]
-            + [f"{row[1]:.0f} %"]
-            + [f"{value:.0f}" for value in row[2:-1]]
-            + [f"{row[-1]:.0f} %"]
+            + [Cell(f"{row[1]:.0f} %", row[1])]
+            + [Cell(f"{value:.0f}", value) for value in row[2:-1]]
+            + [Cell(f"{row[-1]:.0f} %", row[-1])]
         )
 
         rows.append(row)

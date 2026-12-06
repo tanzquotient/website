@@ -1,11 +1,16 @@
-{% if rows %}
+{% load i18n l10n tq_tags %}
+{% if rows or footer_rows %}
     <div class="table-responsive">
-        <table class="table table-hover table-striped m-0 align-middle">
+        <table id="{{ id }}" class="table table-hover table-striped m-0 align-middle{% if interactive %} sortable asc{% endif %}"
+               {% if interactive %}data-label-text="{% trans "Filter…" %}" data-label-min="{% trans "min" %}"
+               data-label-max="{% trans "max" %}" data-label-from="{% trans "from" %}"
+               data-label-to="{% trans "to" %}" data-label-filter="{% trans "Filter" %}"
+               data-label-clear="{% trans "Clear filter" %}"{% endif %}>
             {% if header %}
                 <thead>
                 <tr>
                     {% for value in header %}
-                        <td class="text-nowrap"><strong>{{ value|linebreaksbr }}</strong></td>
+                        <th class="text-nowrap">{{ value|linebreaksbr }}</th>
                     {% endfor %}
                 </tr>
                 </thead>
@@ -14,11 +19,29 @@
             {% for row in rows %}
                 <tr>
                     {% for value in row %}
-                        <td class="text-nowrap">{{ value|linebreaksbr }}</td>
+                        {% with key=value|sort_key day=value|filter_date %}
+                            <td class="text-nowrap"{% if key is not None %} data-sort="{{ key|unlocalize }}"{% endif %}{% if day %} data-date="{{ day }}"{% endif %}>{{ value|linebreaksbr }}</td>
+                        {% endwith %}
                     {% endfor %}
                 </tr>
             {% endfor %}
             </tbody>
+            {% if footer_rows %}
+                <tfoot class="fw-bold">
+                {% for row in footer_rows %}
+                    <tr>
+                        {% for value in row %}
+                            <td class="text-nowrap">{{ value|linebreaksbr }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+                </tfoot>
+            {% endif %}
         </table>
     </div>
+    {% if interactive and footer_rows %}
+        <p class="form-text d-none" data-table-filter-hint="{{ id }}">
+            {% trans "The last row shows the totals of all rows, not only the filtered ones." %}
+        </p>
+    {% endif %}
 {% endif %}

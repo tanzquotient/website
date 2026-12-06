@@ -14,6 +14,7 @@ from courses.models import (
     LessonOccurrenceTeach,
     Offering,
 )
+from utils.tables.cell import Cell
 
 
 def offering_finance_teachers(
@@ -40,7 +41,7 @@ def offering_finance_teachers(
     return (
         export_name,
         [
-            {"data": courses, "name": "Courses"},
+            {"data": courses, "name": "Courses", "footer": 1 if use_html else 0},
             {"data": teachers_completed, "name": "Teachers Summary"},
             {"data": teachings_completed, "name": "Teachers by Course"},
             {"data": personal_details, "name": "Personal Data"},
@@ -265,7 +266,7 @@ def _teachings(
                 ),
                 _("Yes") if teacher.id in course.get_teacher_ids() else _("No"),
                 f"{hours}",
-                f"{total:.2f} CHF",
+                Cell(f"{total:.2f} CHF", total),
             ]
             if multiple_offerings:
                 row.append(course.offering or "")
@@ -318,7 +319,7 @@ def _teachers(offerings: Sequence[Offering], only_completed: bool = True) -> lis
                 teacher.first_name or "",
                 teacher.last_name or "",
                 f"{teacher_hours}",
-                f"{teacher_total_salary:.2f} CHF",
+                Cell(f"{teacher_total_salary:.2f} CHF", teacher_total_salary),
             ]
         )
 

@@ -2428,6 +2428,34 @@ msgstr "Tentative"
 msgid "Teachers overview"
 msgstr "Teachers overview"
 
+#: templates/snippets/table.html
+msgid "Filter"
+msgstr "Filter"
+
+#: templates/snippets/table.html
+msgid "Clear filter"
+msgstr "Clear filter"
+
+#: templates/snippets/table.html
+msgid "Filter…"
+msgstr "Filter…"
+
+#: templates/snippets/table.html
+msgid "min"
+msgstr "min"
+
+#: templates/snippets/table.html
+msgid "max"
+msgstr "max"
+
+#: templates/snippets/table.html
+msgid "to"
+msgstr "to"
+
+#: templates/snippets/table.html
+msgid "The last row shows the totals of all rows, not only the filtered ones."
+msgstr "The last row shows the totals of all rows, not only the filtered ones."
+
 #: courses/views.py:447
 msgid "By subscription status"
 msgstr "By subscription status"
