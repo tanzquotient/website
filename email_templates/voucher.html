@@ -9,6 +9,8 @@
 
 <p>Gutschein Code: <strong>{{ voucher_key }}</strong></p>
 
+<p>Du kannst deine Gutscheine jederzeit in deinem <a href="https://tanzquotient.org/profile/">Profil</a> auf der Tanzquotient-Website einsehen. Sie werden dir auch beim Bezahlen eines Kurses angezeigt.</p>
+
 {% if voucher_expires %}<p>Der Gutschein ist gültig bis {{ voucher_expires|date:"j. F Y" }}.</p>{% endif %}
 
 <p>Liebe Grüsse, <br/>
@@ -25,12 +27,14 @@ Dein Tanzquotient <br/>
 
 <p> {{ custom_msg_en }} </p>
 
-<p>You can redeem te voucher online. After signing up for a course, go to <a href="https://tanzquotient.org/profile/courses">My Courses</a> and enter your code.</p>
+<p>You can redeem the voucher online. After signing up for a course, go to <a href="https://tanzquotient.org/profile/courses">My Courses</a> and enter your code.</p>
 
 <p>Voucher code: <strong>{{ voucher_key }}</strong></p>
+
+<p>You can see your vouchers at any time in your <a href="https://tanzquotient.org/profile/">profile</a> on the Tanzquotient website. They are also shown when you pay for a course.</p>
 
 {% if voucher_expires %}<p>The voucher is valid until {% language "en" %}{{ voucher_expires|date:"F j, Y" }}{% endlanguage %}.</p>{% endif %}
 
 <p>Best regards, <br/>
 Your Tanzquotient <br/>
-<a href="https:/tanzquotient.org">tanzquotient.org</a></p>
+<a href="https://tanzquotient.org">tanzquotient.org</a></p>
