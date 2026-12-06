@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from courses.models import (
+    Course,
     CourseSubscriptionType,
     LessonOccurrence,
     LessonOccurrenceTeach,
@@ -92,7 +93,7 @@ def get_teacher_lessons_data(teacher: User, use_html: bool = False) -> list[list
         rows.append(
             [
                 Cell(_format_lesson_time(occurrence, use_html), occurrence.start),
-                occurrence.course.name,
+                _format_course(occurrence.course, use_html),
                 Cell(_format_hours(hours), hours),
                 Cell(f"{wage:.2f} CHF", wage),
             ]
@@ -110,6 +111,14 @@ def get_teacher_lessons_data(teacher: User, use_html: bool = False) -> list[list
         )
 
     return rows
+
+
+def _format_course(course: Course, use_html: bool) -> str:
+    if not use_html:
+        return course.name
+    # cancelled courses have no presence page, but they are excluded above
+    url = reverse("payment:course_teacher_presence", kwargs={"course": course.pk})
+    return format_html('<a href="{}">{}</a>', url, course.name)
 
 
 def _format_lesson_time(occurrence: LessonOccurrence, use_html: bool) -> str:

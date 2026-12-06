@@ -231,6 +231,17 @@ class TeacherLessonsTests(TestCase):
         self.assertEqual(export_data[1][0], "12.01.2026 19:00")
         self.assertEqual(html_data[1][0].sort_key, start)
 
+    def test_teacher_lesson_course_links_to_teacher_presence(self):
+        url = reverse(
+            "payment:course_teacher_presence", kwargs={"course": self.course.pk}
+        )
+
+        html_data = get_teacher_lessons_data(self.teacher, use_html=True)
+        export_data = get_teacher_lessons_data(self.teacher)
+
+        self.assertEqual(html_data[1][1], f'<a href="{url}">Test course</a>')
+        self.assertEqual(export_data[1][1], "Test course")
+
 
 class TableTests(SimpleTestCase):
     def render(self, data, footer=0):
