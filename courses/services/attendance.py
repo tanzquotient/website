@@ -48,9 +48,13 @@ def send_unexcused_absences_emails() -> None:
         course_name_de = (
             course_type.safe_translation_getter("title", language_code="de") or ""
         )
-        date_str = timezone.localtime(start).strftime("%d.%m.%Y")
-        my_courses_url = (
-            f"https://{settings.DEPLOYMENT_DOMAIN}{reverse('user_courses')}"
+        local_start = timezone.localtime(start)
+        date_str = local_start.strftime("%d.%m.%Y")
+        time_str = f"{local_start:%H:%M}-{timezone.localtime(occ.end):%H:%M}"
+        site = f"https://{settings.DEPLOYMENT_DOMAIN}"
+        my_courses_url = f"{site}{reverse('user_courses')}"
+        course_url = (
+            f"{site}{reverse('courses:course_detail', kwargs={'course_id': course.id})}"
         )
 
         context = {
@@ -58,6 +62,8 @@ def send_unexcused_absences_emails() -> None:
             "course_name_en": course_name_en,
             "course_name_de": course_name_de,
             "date": date_str,
+            "time": time_str,
+            "course_url": course_url,
             "my_courses_url": my_courses_url,
         }
 

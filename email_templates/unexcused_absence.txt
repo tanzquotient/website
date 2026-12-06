@@ -3,7 +3,10 @@ English version below
 
 Hallo {{first_name}}
 
-uns ist aufgefallen, dass du bei deiner letzten Lektion ({{course_name_de}}, {{date}}) als abwesend markiert wurdest. Wir möchten sicherstellen, dass du unser Online-System für Absenzen und Ersatzplätze kennst.
+uns ist aufgefallen, dass du bei deiner letzten Lektion ({{course_name_de}}, {{date}}, {{time}}) als abwesend markiert wurdest.
+Zum Kurs: {{course_url}}
+
+Wir möchten sicherstellen, dass du unser Online-System für Absenzen und Ersatzplätze kennst.
 
 Wenn du im Voraus weisst, dass du eine Lektion nicht besuchen kannst, kannst du deine Absenz ganz einfach auf der TQ-Website eintragen. Dadurch wird dein Platz für jemand anderen freigegeben, was für alle fairer ist: für andere Teilnehmende, Lehrpersonen und diejenigen, die gerne nachrücken möchten.
 
@@ -24,7 +27,10 @@ _______________
 
 Hi {{first_name}},
 
-We noticed you were marked as absent from your recent lesson ({{course_name_de}}, {{date}}). We just want to make sure you know about our online absence and replacement system.
+We noticed you were marked as absent from your recent lesson ({{course_name_en}}, {{date}}, {{time}}).
+Course: {{course_url}}
+
+We just want to make sure you know about our online absence and replacement system.
 
 If you know ahead of time that you won’t be able to attend a lesson, you can easily record your absence on the TQ website. This also opens up your spot for someone else to take as a replacement, which helps keep classes balanced and fair for other participants, teachers, and those hoping to join.
 
