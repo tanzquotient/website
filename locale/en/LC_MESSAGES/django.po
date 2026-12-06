@@ -2428,6 +2428,32 @@ msgstr "Tentative"
 msgid "Teachers overview"
 msgstr "Teachers overview"
 
+#: courses/services/data/teachers_overview.py
+msgid "Duration"
+msgstr "Duration"
+
+#: courses/services/data/teachers_overview.py
+msgid "Salary per lesson"
+msgstr "Salary per lesson"
+
+#: courses/views.py
+#, python-format
+msgid "Lessons taught by %(teacher)s"
+msgstr "Lessons taught by %(teacher)s"
+
+#: courses/templates/courses/auth/teacher_lessons.html
+msgid "Back to teachers overview"
+msgstr "Back to teachers overview"
+
+#: courses/templates/courses/auth/teacher_lessons.html
+msgid "No lessons found."
+msgstr "No lessons found."
+
+#: courses/services/data/teachers_overview.py
+#, python-format
+msgid "Lessons: %(count)d"
+msgstr "Lessons: %(count)d"
+
 #: templates/snippets/table.html
 msgid "Filter"
 msgstr "Filter"

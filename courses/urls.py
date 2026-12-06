@@ -31,6 +31,11 @@ urlpatterns = [
     # Restricted pages
     path("auth/teachers", views.teachers_overview, name="teachers_overview"),
     path(
+        "auth/teachers/<int:teacher_id>",
+        views.teacher_lessons,
+        name="teacher_lessons",
+    ),
+    path(
         "auth/subscriptions", views.subscription_overview, name="subscription_overview"
     ),
     path("auth/export/", views.export_summary, name="export_summary"),

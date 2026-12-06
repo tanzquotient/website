@@ -1,0 +1,23 @@
+{% extends "basis_tables.html" %}
+
+{% load i18n %}
+{% load tq_tags %}
+
+{% block main_content %}
+    <div class="container-fluid">
+        <p class="my-3">
+            <a href="{% url 'courses:teachers_overview' %}">
+                {% trans "Back to teachers overview" %}
+            </a>
+        </p>
+        <h1 class="my-3">{{ title }}</h1>
+        {% if data|length > 1 %}
+            <div class="my-3">
+                {% download_button url="courses:teacher_lessons" teacher_id=teacher.pk %}
+            </div>
+            {% table data footer=1 %}
+        {% else %}
+            <p>{% trans "No lessons found." %}</p>
+        {% endif %}
+    </div>
+{% endblock main_content %}

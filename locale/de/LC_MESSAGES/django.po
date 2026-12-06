@@ -2460,6 +2460,32 @@ msgstr "Nicht bestätigt"
 msgid "Teachers overview"
 msgstr "Übersicht Lehrer:innen"
 
+#: courses/services/data/teachers_overview.py
+msgid "Duration"
+msgstr "Dauer"
+
+#: courses/services/data/teachers_overview.py
+msgid "Salary per lesson"
+msgstr "Honorar pro Lektion"
+
+#: courses/views.py
+#, python-format
+msgid "Lessons taught by %(teacher)s"
+msgstr "Von %(teacher)s unterrichtete Lektionen"
+
+#: courses/templates/courses/auth/teacher_lessons.html
+msgid "Back to teachers overview"
+msgstr "Zurück zur Lehrpersonenübersicht"
+
+#: courses/templates/courses/auth/teacher_lessons.html
+msgid "No lessons found."
+msgstr "Keine Lektionen gefunden."
+
+#: courses/services/data/teachers_overview.py
+#, python-format
+msgid "Lessons: %(count)d"
+msgstr "Lektionen: %(count)d"
+
 #: templates/snippets/table.html
 msgid "Filter"
 msgstr "Filter"

@@ -33,6 +33,7 @@ from courses.models.choices import SubscribeState
 from courses.utils import find_duplicate_users, merge_duplicate_users
 from events.models import Event as EventModel
 from tq_website import settings
+from utils import export
 from utils.plots import plot_figure
 from utils.tables.table_view_or_export import table_view_or_export
 
@@ -49,7 +50,10 @@ from .models import (
     Style,
     Subscribe,
 )
-from .services.data.teachers_overview import get_teachers_overview_data
+from .services.data.teachers_overview import (
+    get_teacher_lessons_data,
+    get_teachers_overview_data,
+)
 from .utils import course_filter
 
 log = logging.getLogger("tq")
@@ -465,7 +469,28 @@ def teachers_overview(request: HttpRequest) -> HttpResponse:
         request,
         _("Teachers overview"),
         "courses:teachers_overview",
-        get_teachers_overview_data(),
+        get_teachers_overview_data(
+            use_html=request.GET.get("format") not in {"excel", "csv"}
+        ),
+    )
+
+
+@staff_member_required
+def teacher_lessons(request: HttpRequest, teacher_id: int) -> HttpResponse:
+    teacher = get_object_or_404(User, pk=teacher_id)
+    title = _("Lessons taught by %(teacher)s") % {"teacher": teacher.get_full_name()}
+    export_format = request.GET.get("format", None)
+    data = get_teacher_lessons_data(
+        teacher, use_html=export_format not in ["excel", "csv"]
+    )
+
+    if export_format in ["excel", "csv"]:
+        return export(export_format, title=title, data=data)
+
+    return render(
+        request,
+        "courses/auth/teacher_lessons.html",
+        {"teacher": teacher, "title": title, "data": data},
     )
 
 
