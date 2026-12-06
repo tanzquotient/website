@@ -15,6 +15,7 @@ Alle aktuellen Informationen zu diesem Kurs findest du hier: {{course_url}}.
 Bitte zahle die Kursgebühr vor Kursbeginn oder innerhalb einer Woche.
 Die Zahlungsdetails und die Zahlungsmöglichkeiten findest du in deinem Tanzquotient-Profil:
 {{ payment_url }}
+Solltest du einen Fehler in der Rechnung entdecken (z.B. einen falschen Preis, weil dein Studierendenstatus nicht gesetzt ist), melde dich bitte vor der Zahlung bei uns: anmeldungen@tanzquotient.org
 {% endif %}
 Wir freuen uns auf dich!
 
@@ -47,6 +48,7 @@ You will find all up-to-date information regarding this course here: {{course_ur
 Please transfer the course price before the course starts or within one week.
 You can find the payment details and payment options in your Tanzquotient profile:
 {{ payment_url }}
+If you notice an error in the bill (e.g. a wrong price because your student status is not set), please contact us before paying: anmeldungen@tanzquotient.org
 {% endif %}
 We're looking forward to seeing you there!
 
