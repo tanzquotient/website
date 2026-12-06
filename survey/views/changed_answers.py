@@ -1,4 +1,5 @@
 from collections import defaultdict
+from datetime import UTC, datetime
 
 import reversion
 from django.contrib.admin.views.decorators import staff_member_required
@@ -40,15 +41,18 @@ def changed_answers(request: HttpRequest) -> HttpResponse:
     for version in (
         Version.objects.get_for_model(Answer)
         .exclude(revision__comment="Initial version.")
-        .all()
+        .select_related("revision__user")
     ):
-        grouped_by_version[version.object].append(
-            (version.revision, version.field_dict)
-        )
+        answer = version.object
+        if answer is None:
+            continue
+        grouped_by_version[answer].append((version.revision, version.field_dict))
 
     changed_answers = sorted(
         grouped_by_version.items(),
-        key=lambda t: t[0].survey_instance.last_update,
+        key=lambda t: (
+            t[0].survey_instance.last_update or datetime.min.replace(tzinfo=UTC)
+        ),
         reverse=True,
     )
 
