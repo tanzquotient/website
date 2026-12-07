@@ -1,7 +1,8 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
-from django.contrib.auth.models import User
+from django.conf import settings
+from django.contrib.auth.models import Group, Permission, User
 from django.contrib.auth.signals import user_logged_in
 from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase
@@ -23,6 +24,8 @@ from courses.services.data.teachers_overview import (
     get_teacher_lessons_data,
     get_teachers_overview_data,
 )
+from groups.definitions import GroupDefinitions
+from groups.services import update_groups
 from utils.export import export_csv
 from utils.tables.cell import Cell
 
@@ -95,7 +98,72 @@ class TeacherLessonsTests(TestCase):
             reverse("courses:teacher_lessons", kwargs={"teacher_id": self.teacher.pk})
         )
 
-        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.status_code, 403)
+
+    def test_teacher_lesson_pages_redirect_anonymous_users_to_login(self):
+        url = reverse("courses:teachers_overview")
+
+        response = self.client.get(url)
+
+        self.assertRedirects(
+            response, f"{settings.LOGIN_URL}?next={url}", fetch_redirect_response=False
+        )
+
+    def test_overview_requires_permission(self):
+        user = User.objects.create_user(username="someone", email="someone@example.com")
+        self.client.force_login(user)
+
+        response = self.client.get(reverse("courses:teachers_overview"))
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_finance_group_can_read_teacher_salaries(self):
+        update_groups()
+        group = Group.objects.get(name=GroupDefinitions.VSETH_FINANCE.name)
+        group.permissions.add(
+            Permission.objects.get(
+                codename="view_teacher_salaries", content_type__app_label="courses"
+            )
+        )
+        finance = User.objects.create_user(
+            username="finance", email="finance@example.com"
+        )
+        finance.groups.add(group)
+        self.client.force_login(finance)
+        lessons_url = reverse(
+            "courses:teacher_lessons", kwargs={"teacher_id": self.teacher.pk}
+        )
+        overview_url = reverse("courses:teachers_overview")
+
+        for url in (overview_url, lessons_url):
+            for params in ({}, {"format": "csv"}, {"format": "excel"}):
+                with self.subTest(url=url, params=params):
+                    self.assertEqual(self.client.get(url, params).status_code, 200)
+        # no link to the teacher presence page, which finance can't open
+        response = self.client.get(lessons_url)
+        self.assertContains(response, "Test course")
+        self.assertNotContains(response, "teacher-presence")
+        # menu entry
+        self.assertContains(self.client.get(reverse("user_courses")), overview_url)
+        # but nothing else for staff
+        self.assertNotEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        self.assertNotEqual(
+            self.client.get(reverse("courses:subscription_overview")).status_code, 200
+        )
+
+    def test_staff_get_links_to_teacher_presence(self):
+        self.client.force_login(self.teacher)
+
+        response = self.client.get(
+            reverse("courses:teacher_lessons", kwargs={"teacher_id": self.teacher.pk})
+        )
+
+        self.assertContains(
+            response,
+            reverse(
+                "payment:course_teacher_presence", kwargs={"course": self.course.pk}
+            ),
+        )
 
     def test_teacher_overview_links_to_lesson_details(self):
         data = get_teachers_overview_data(use_html=True)
@@ -236,10 +304,14 @@ class TeacherLessonsTests(TestCase):
             "payment:course_teacher_presence", kwargs={"course": self.course.pk}
         )
 
-        html_data = get_teacher_lessons_data(self.teacher, use_html=True)
-        export_data = get_teacher_lessons_data(self.teacher)
+        html_data = get_teacher_lessons_data(
+            self.teacher, use_html=True, link_courses=True
+        )
+        unlinked_data = get_teacher_lessons_data(self.teacher, use_html=True)
+        export_data = get_teacher_lessons_data(self.teacher, link_courses=True)
 
         self.assertEqual(html_data[1][1], f'<a href="{url}">Test course</a>')
+        self.assertEqual(unlinked_data[1][1], "Test course")
         self.assertEqual(export_data[1][1], "Test course")
 
 

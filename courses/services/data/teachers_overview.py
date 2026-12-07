@@ -66,7 +66,9 @@ def get_teachers_overview_data(use_html: bool = False) -> list[list]:
     return [header] + sorted_rows
 
 
-def get_teacher_lessons_data(teacher: User, use_html: bool = False) -> list[list]:
+def get_teacher_lessons_data(
+    teacher: User, use_html: bool = False, link_courses: bool = False
+) -> list[list]:
     lesson_teaches = (
         LessonOccurrenceTeach.objects.filter(
             teacher=teacher,
@@ -93,7 +95,7 @@ def get_teacher_lessons_data(teacher: User, use_html: bool = False) -> list[list
         rows.append(
             [
                 Cell(_format_lesson_time(occurrence, use_html), occurrence.start),
-                _format_course(occurrence.course, use_html),
+                _format_course(occurrence.course, use_html and link_courses),
                 Cell(_format_hours(hours), hours),
                 Cell(f"{wage:.2f} CHF", wage),
             ]
@@ -113,8 +115,8 @@ def get_teacher_lessons_data(teacher: User, use_html: bool = False) -> list[list
     return rows
 
 
-def _format_course(course: Course, use_html: bool) -> str:
-    if not use_html:
+def _format_course(course: Course, link: bool) -> str:
+    if not link:
         return course.name
     # cancelled courses have no presence page, but they are excluded above
     url = reverse("payment:course_teacher_presence", kwargs={"course": course.pk})

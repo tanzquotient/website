@@ -16,7 +16,7 @@
         <ul class="navbar-nav">
             {% include 'menu/mobile_user_menu.html' %}
         </ul>
-        {% if user.is_staff or user.profile.is_teacher %}
+        {% if user.is_staff or user.profile.is_teacher or perms.courses.view_teacher_salaries %}
             <div class="title">{% trans "Internal" %}</div>
             <ul class="navbar-nav">
                 {% include 'menu/mobile_admin_menu.html' %}

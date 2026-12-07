@@ -11,7 +11,8 @@ class GroupDefinitions:
     NEWSLETTER = GroupDefinition(name="Newsletter", predicate=newsletter)
     GET_INVOLVED = GroupDefinition(name="Want to get involved", predicate=get_involved)
 
-    TEST = GroupDefinition(name="Test")
+    # members and permissions (courses.view_teacher_salaries) are set in the admin
+    VSETH_FINANCE = GroupDefinition(name="VSETH Finanzen")
 
     DEFINITIONS = [
         ALL_TEACHERS,
@@ -19,5 +20,5 @@ class GroupDefinitions:
         BOARD_MEMBERS,
         NEWSLETTER,
         GET_INVOLVED,
-        TEST,
+        VSETH_FINANCE,
     ]

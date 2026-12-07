@@ -3,10 +3,12 @@ import json
 import logging
 import os
 from datetime import UTC, timedelta
+from functools import wraps
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.sites.shortcuts import get_current_site
@@ -463,7 +465,25 @@ def offering_time_chart_dict(offering: Offering) -> dict:
     }
 
 
-@staff_member_required
+def can_view_teacher_salaries(user) -> bool:
+    return user.is_staff or user.has_perm("courses.view_teacher_salaries")
+
+
+def teacher_salaries_access_required(view):
+    """Staff, or users with the permission (e.g. the "VSETH Finanzen" group)."""
+
+    @wraps(view)
+    def wrapper(request: HttpRequest, *args, **kwargs) -> HttpResponse:
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path())
+        if not can_view_teacher_salaries(request.user):
+            raise PermissionDenied
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+@teacher_salaries_access_required
 def teachers_overview(request: HttpRequest) -> HttpResponse:
     return table_view_or_export(
         request,
@@ -475,13 +495,17 @@ def teachers_overview(request: HttpRequest) -> HttpResponse:
     )
 
 
-@staff_member_required
+@teacher_salaries_access_required
 def teacher_lessons(request: HttpRequest, teacher_id: int) -> HttpResponse:
     teacher = get_object_or_404(User, pk=teacher_id)
     title = _("Lessons taught by %(teacher)s") % {"teacher": teacher.get_full_name()}
     export_format = request.GET.get("format", None)
     data = get_teacher_lessons_data(
-        teacher, use_html=export_format not in ["excel", "csv"]
+        teacher,
+        use_html=export_format not in ["excel", "csv"],
+        # same users the teacher presence page lets in (besides the course's teachers)
+        link_courses=request.user.is_staff
+        or request.user.has_perm("courses.change_lessonoccurrence"),
     )
 
     if export_format in ["excel", "csv"]:

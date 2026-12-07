@@ -8,12 +8,6 @@ def unsubscribe(context: str, user_id: int, code: str) -> bool:
         return False
     unsubscribe_code = unsubscribe_code.first()
 
-    if context == GroupDefinitions.TEST.name:
-        profile = unsubscribe_code.user.profile
-        profile.newsletter = profile.newsletter
-        profile.save()
-        return True
-
     if context == GroupDefinitions.NEWSLETTER.name:
         profile = unsubscribe_code.user.profile
         profile.newsletter = False

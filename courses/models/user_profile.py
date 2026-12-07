@@ -416,7 +416,10 @@ class UserProfile(Model):
         return f"{first} {initials}"
 
     class Meta:
-        permissions = (("access_counterpayment", "Can access counter payment"),)
+        permissions = (
+            ("access_counterpayment", "Can access counter payment"),
+            ("view_teacher_salaries", "Can view teacher salaries"),
+        )
 
     def __str__(self) -> str:
         return f"{self.user.get_full_name()}"
