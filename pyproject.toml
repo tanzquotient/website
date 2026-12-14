@@ -59,7 +59,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "django-debug-toolbar==8.0.0", # For development. Gives additional insights into e.g. database queries
+    "django-debug-toolbar==9.0.0", # For development. Gives additional insights into e.g. database queries
     "locust~=2.47.0", # Loadtesting
     "ruff==0.17.6",
     "pre-commit>=4.6.0",
