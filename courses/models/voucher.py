@@ -20,7 +20,7 @@ from django.db.models import (
 from django.utils.translation import gettext_lazy as _
 from reversion import revisions as reversion
 
-from courses.models import Subscribe
+from courses.models import Subscribe, SubscribeState
 from utils import CodeGenerator
 
 PDF_FIELDS = ("key", "amount", "issued", "expires")
@@ -129,6 +129,9 @@ class Voucher(Model):
             locked_subscription = Subscribe.objects.select_for_update().get(
                 pk=subscription.pk
             )
+
+            if locked_subscription.state not in SubscribeState.TO_PAY_STATES:
+                return False, None
 
             locked_subscription.generate_price_to_pay()
 

@@ -22,7 +22,9 @@
                 {% endif %}
             </div>
         {% endif %}
-        {% include "payment/subscription/snippets/payment_state_alert.html" %}
+        {% if can_pay or subscription.paid %}
+            {% include "payment/subscription/snippets/payment_state_alert.html" %}
+        {% endif %}
         <div class="rounded-3 overflow-hidden">
             <table class="table table-striped">
                 <thead class="table-dark">
@@ -72,7 +74,7 @@
                 </tfoot>
             </table>
         </div>
-        {% if not subscription.paid and not subscription.open_amount.is_zero %}
+        {% if can_pay and not subscription.paid and not subscription.open_amount.is_zero %}
             {% include "payment/subscription/snippets/payment_options.html" %}
         {% endif %}
     </div>

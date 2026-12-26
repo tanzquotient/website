@@ -1,7 +1,8 @@
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
 
-from courses.models import Subscribe, Voucher
+from courses.models import Subscribe, SubscribeState, Voucher
 from email_system.services import send_email
 from payment.forms import VoucherForm
 from payment.services.payrexx import compute_gross
@@ -25,10 +26,16 @@ def subscription_payment_view(request: HttpRequest, usi: str):
     else:
         user = subscription.user
     if voucher_form.is_valid():
-        voucher = Voucher.objects.get(key=voucher_form.cleaned_data["voucher_code"])
-        _, voucher_for_remainder = voucher.apply_to(subscription, user)
-        voucher_applied = True
-        voucher_form = VoucherForm()
+        if subscription.state in SubscribeState.TO_PAY_STATES:
+            voucher = Voucher.objects.get(key=voucher_form.cleaned_data["voucher_code"])
+            voucher_for_remainder = voucher.apply_to(subscription, user)[1]
+            voucher_applied = True
+            voucher_form = VoucherForm()
+        else:
+            voucher_form.add_error(
+                "voucher_code",
+                _("Vouchers cannot be redeemed for this subscription."),
+            )
 
     if voucher_for_remainder:
         email_context = {
@@ -51,6 +58,7 @@ def subscription_payment_view(request: HttpRequest, usi: str):
 
     context = {
         "subscription": subscription,
+        "can_pay": subscription.state in SubscribeState.TO_PAY_STATES,
         "voucher_form": voucher_form,
         "voucher_for_remainder": voucher_for_remainder,
         "voucher_applied": voucher_applied,

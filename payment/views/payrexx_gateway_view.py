@@ -4,7 +4,7 @@ from django.http import HttpRequest, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 
-from courses.models import Subscribe
+from courses.models import Subscribe, SubscribeState
 from payment.models import PayrexxGateway
 from payment.services.payrexx import create_gateway
 
@@ -26,6 +26,9 @@ def payrexx_gateway_view(request: HttpRequest, usi: str, method: str):
         return HttpResponseBadRequest(
             "Payrexx payments are not enabled for this course."
         )
+
+    if subscription.state not in SubscribeState.TO_PAY_STATES:
+        return HttpResponseBadRequest("This subscription cannot be paid.")
 
     if not subscription.open_amount() > 0:
         return HttpResponseBadRequest("No outstanding balance.")
