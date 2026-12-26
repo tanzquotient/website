@@ -5,6 +5,7 @@ from django.contrib.auth.models import Group
 from courses.models import UserProfile
 
 from ..definitions import GroupDefinitions
+from .active_teachers import sync_active_teachers
 
 log = logging.getLogger("update_groups")
 
@@ -17,6 +18,10 @@ def update_groups(queryset=None):
         for group_definition in GroupDefinitions.DEFINITIONS:
             Group.objects.get_or_create(name=group_definition.name)
         queryset = Group.objects
+
+    if queryset.filter(name=GroupDefinitions.ACTIVE_TEACHERS.name).exists():
+        log.info("Updating group " + GroupDefinitions.ACTIVE_TEACHERS.name)
+        sync_active_teachers()
 
     for group_definition in GroupDefinitions.DEFINITIONS:
         if group_definition.is_manual():

@@ -1,0 +1,25 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+
+{% block object-tools-items %}
+    {% if perms.email_system.add_groupemail %}
+        <li>
+            <a href="{% url 'admin:email_system_groupemail_add' %}?target_group={{ original.pk }}">
+                {% translate "Email this group" %}
+            </a>
+        </li>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
+
+{% block after_field_sets %}
+    {{ block.super }}
+    {% if is_active_teachers %}
+        <p>
+            {% translate "Members of this group are managed automatically." %}
+            {% if perms.groups.view_activeteacher %}
+                <a href="{% url 'admin:groups_activeteacher_changelist' %}">{% translate "View, add or remove members" %}</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

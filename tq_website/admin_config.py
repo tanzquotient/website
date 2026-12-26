@@ -27,6 +27,9 @@ class TQAdminSite(AdminSite):
             "url_shortener.view_visit"
         ):
             return redirect("admin:url_shortener_visit_dashboard")
+        # The groups app has no listed models, but breadcrumbs link to its index
+        if app_label == "groups":
+            return redirect("admin:auth_group_changelist")
         return super().app_index(request, app_label, extra_context)
 
 

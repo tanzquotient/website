@@ -7,6 +7,7 @@ class GroupDefinitions:
     CURRENT_TEACHERS = GroupDefinition(
         name="Current teachers", predicate=is_current_teacher
     )
+    ACTIVE_TEACHERS = GroupDefinition(name="Active teachers")
     BOARD_MEMBERS = GroupDefinition(name="Board members", predicate=is_board_member)
     NEWSLETTER = GroupDefinition(name="Newsletter", predicate=newsletter)
     GET_INVOLVED = GroupDefinition(name="Want to get involved", predicate=get_involved)
@@ -17,6 +18,7 @@ class GroupDefinitions:
     DEFINITIONS = [
         ALL_TEACHERS,
         CURRENT_TEACHERS,
+        ACTIVE_TEACHERS,
         BOARD_MEMBERS,
         NEWSLETTER,
         GET_INVOLVED,
