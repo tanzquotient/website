@@ -284,9 +284,20 @@ class LessonDetailsAdmin(admin.ModelAdmin):
 class RegularLessonAdmin(admin.ModelAdmin):
     list_display = ["course", "weekday", "time_from", "time_to"]
     inlines = (RegularLessonExceptionInline,)
+    # read-only: a select of all courses is very slow to render, and moving a
+    # lesson would leave the old course's lesson occurrences outdated
+    readonly_fields = ("course",)
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("course__offering")
+
+    # this admin only exists to edit exceptions, reached through the change link
+    # in the course admin, which is also where regular lessons are added
+    def has_add_permission(self, request):
+        return False
+
+    def has_module_permission(self, request):
+        return False
 
 
 @admin.register(Course)
