@@ -1,6 +1,6 @@
-import math
 from collections.abc import Iterable
 from datetime import datetime
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 import reversion
@@ -134,7 +134,9 @@ def create_send_vouchers(data, subscriptions, user):
     for subscription in subscriptions:
         recipient = subscription.user
         voucher_amount = (
-            math.ceil(percentage * subscription.get_price_to_pay() / 100)
+            (percentage * subscription.get_price_to_pay() / 100).quantize(
+                Decimal("0.01"), ROUND_HALF_UP
+            )
             if percentage
             else amount
         )

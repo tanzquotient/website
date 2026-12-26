@@ -11,9 +11,9 @@ from django.db.models import (
     CharField,
     CheckConstraint,
     DateField,
+    DecimalField,
     FileField,
     ForeignKey,
-    IntegerField,
     Model,
     Q,
 )
@@ -43,8 +43,12 @@ def generate_key() -> str:
 @reversion.register()
 class Voucher(Model):
     purpose = ForeignKey("VoucherPurpose", related_name="vouchers", on_delete=PROTECT)
-    amount = IntegerField(
-        blank=True, null=True, help_text=_("Value of the voucher in CHF.")
+    amount = DecimalField(
+        blank=True,
+        null=True,
+        max_digits=6,
+        decimal_places=2,
+        help_text=_("Value of the voucher in CHF."),
     )
     key = CharField(
         max_length=8,
@@ -166,7 +170,7 @@ class Voucher(Model):
             return locked_subscription.paid(), voucher_for_remainder
 
     def get_reduction_amount(self, base_value: Decimal) -> Decimal:
-        return Decimal(self.amount)
+        return self.amount
 
     def mark_as_used(
         self,
@@ -183,7 +187,10 @@ class Voucher(Model):
             reversion.set_comment("Marked as used. " + (comment or ""))
 
     def value_string(self) -> str:
-        return f"{self.amount} CHF"
+        # An unsaved or just created voucher may still hold an int
+        amount = Decimal(self.amount)
+        decimals = 0 if amount == amount.to_integral_value() else 2
+        return f"{amount:.{decimals}f} CHF"
 
     def __str__(self) -> str:
         return f"{self.key}: {self.value_string()}, issued on {self.issued}"
