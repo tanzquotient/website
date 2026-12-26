@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 
 from django import forms
 from django.forms.widgets import SelectDateWidget
@@ -9,7 +10,12 @@ from ..utils import validate_amount
 
 
 class VoucherForm(forms.Form):
-    amount = forms.IntegerField(label=_("Value of the voucher in CHF."))
+    amount = forms.DecimalField(
+        label=_("Value of the voucher in CHF."),
+        min_value=Decimal("0.01"),
+        max_digits=6,
+        decimal_places=2,
+    )
     purpose = forms.ModelChoiceField(queryset=VoucherPurpose.objects)
     expires_flag = forms.BooleanField(
         label=_("Set expire date?"), initial=True, required=False
@@ -36,5 +42,5 @@ class VoucherForm(forms.Form):
         label=_("Internal comment for the voucher."),
     )
 
-    def clean_amount(self) -> int:
+    def clean_amount(self) -> Decimal:
         return validate_amount(self.cleaned_data)

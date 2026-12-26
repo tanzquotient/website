@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
@@ -7,7 +9,13 @@ from .voucher_form import VoucherForm
 
 class CreateSendVoucherForm(VoucherForm):
     _selected_action = forms.CharField(widget=forms.MultipleHiddenInput)
-    amount = forms.IntegerField(label=_("Value of the voucher in CHF."), required=False)
+    amount = forms.DecimalField(
+        label=_("Value of the voucher in CHF."),
+        required=False,
+        min_value=Decimal("0.01"),
+        max_digits=6,
+        decimal_places=2,
+    )
     percentage = forms.IntegerField(
         label=_("Reduction in percent (0-100)."), required=False
     )
