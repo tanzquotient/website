@@ -1,56 +1,39 @@
-{% load i18n static %}
+{% load i18n %}
 
-{% comment %}TODO: remove conditional{% endcomment %}
-{% if user.is_staff %}
-    <p>
-        <strong> {% trans "Student status" %}</strong>
-        <br/>
+<p>
+    <strong>{% trans "Student status" %}</strong>
+    <br/>
+    {% if user.profile.uses_edu_id_student_status %}
         {% if user.profile.is_student %}
             <span class="badge bg-success">{% trans "Verified" %}</span>
             <br/>
-            {% trans "Valid until" %}:
-            {{ user.profile.student_validity }}
-            {% if user.profile.student_validity_expiring_soon %}
-                <br/>
-                <a href="{% url "oidc_login" %}?mode=renew" class="btn btn-sm btn-warning mt-1">
-                    {% trans "Renew" %}
-                    <i class="bi bi-arrow-clockwise"></i>
-                </a>
-            {% endif %}
+            {% trans "Valid until" %}: {{ user.profile.student_validity }}
+        {% elif user.profile.student_validity %}
+            <span class="badge bg-secondary">{% trans "Expired" %}</span>
         {% else %}
-            <span class="badge bg-secondary">
-                {% if user.profile.student_validity %}
-                    {% trans "Expired" %}
-                {% else %}
-                    {% trans "Not verified" %}
-                {% endif %}
-            </span>
-            <br/>
-            {% if user.profile.has_switch %}
-                <a href="{% url "oidc_login" %}?mode=renew" class="btn btn-sm btn-warning mt-1">
-                    {% if user.profile.student_validity %}
-                        {% trans "Renew" %}
-                    {% else %}
-                        {% trans "Verify student status" %}
-                    {% endif %}
-                    <i class="bi bi-arrow-clockwise"></i>
-                </a>
-            {% else %}
-                <a href="{% url "oidc_login" %}?mode=link" class="btn btn-sm bg-white text-dark border shadow-sm d-inline-flex align-items-center gap-2 mt-1">
-                    {% trans "Connect with" %}
-                    <img src="{% static "elements/eduid_logo.svg" %}" alt="Switch edu-ID" height="15">
-                </a>
-            {% endif %}
+            <span class="badge bg-secondary">{% trans "Not verified" %}</span>
         {% endif %}
-    </p>
-{% else %}
-    <p>
-        <strong> {% trans "Student status" %}</strong>
-        <br/>
+
+        {% if not user.profile.has_edu_id %}
+            <br/>
+            {% url "oidc_login" as oidc_login_url %}
+            {% include "snippets/edu_id_button.html" with url=oidc_login_url|add:"?mode=link" label=_("Connect with") size="sm" classes="mt-1" only %}
+        {% elif not user.profile.is_student or user.profile.student_validity_expiring_soon %}
+            <br/>
+            <a href="{% url "oidc_login" %}?mode=renew" class="btn btn-sm btn-warning mt-1">
+                {% if user.profile.student_validity %}
+                    {% trans "Renew" %}
+                {% else %}
+                    {% trans "Verify student status" %}
+                {% endif %}
+                <i class="bi bi-arrow-clockwise"></i>
+            </a>
+        {% endif %}
+    {% else %}
         {% trans "Student" %}: {{ user.profile.get_student_status }}
-        <br/>
         {% if user.profile.legi %}
+            <br/>
             {% trans "Legi" %}: {{ user.profile.legi }}
         {% endif %}
-    </p>
-{% endif %}
+    {% endif %}
+</p>

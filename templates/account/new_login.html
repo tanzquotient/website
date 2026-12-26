@@ -1,7 +1,11 @@
 {% extends "account/base.html" %}
 
-{% load i18n static %}
-{% load account socialaccount sekizai_tags %}
+{% load i18n %}
+
+{% comment %}
+    Sign-in page of the Switch edu-ID staff pilot (EduIdLoginView): sign in or
+    create an account, each with Switch edu-ID or manually.
+{% endcomment %}
 
 {% block head_title %}{% trans "Sign In" %}{% endblock %}
 {% block lead_title %}
@@ -12,24 +16,21 @@
 {% block content %}
 
     <div class="text-center mb-3">
+        {% include "snippets/edu_id_button.html" with url=edu_id_login_url label=_("Sign in with") size="lg" only %}
 
-        <a href="{% url "oidc_login" %}?mode=login{% if redirect_field_value %}&next={{ redirect_field_value|urlencode }}{% endif %}" class="btn btn-lg bg-white text-dark border shadow-sm d-inline-flex align-items-center gap-2 mb-2">
-            {% trans "Sign in with" %}
-            <img src="{% static "elements/eduid_logo.svg" %}" alt="Switch edu-ID" height="22">
-        </a>
-        <br/>
-        <s>&emsp;</s>
-        <i>or</i>
-        <s>&emsp;</s>
-        <br/>
-        <a href="#" class="btn btn-secondary btn-sm mt-2 {% if form.errors %}d-none{% endif %}" id="pwd_login_btn" onclick="showPwdLogin()">
+        <div class="d-flex align-items-center gap-2 mx-auto my-2" style="max-width: 200px;">
+            <hr class="flex-grow-1">
+            <i>{% trans "or" %}</i>
+            <hr class="flex-grow-1">
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#pwd_login_section" aria-expanded="{{ form.errors|yesno:"true,false" }}" aria-controls="pwd_login_section">
             {% trans "Sign in with password" %}
-        </a>
-
+        </button>
     </div>
 
-    <div class="my-3 {% if not form.errors %}d-none{% endif %} mx-auto" id="pwd_login_section" style="max-width: 400px;">
-        <form method="POST" action="{% url 'new_login' %}">
+    <div class="collapse {% if form.errors %}show{% endif %} my-3 mx-auto" id="pwd_login_section" style="max-width: 400px;">
+        <form method="POST" action="{% url "new_login" %}">
             {% csrf_token %}
             {% if redirect_field_value %}
                 <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
@@ -39,7 +40,7 @@
             {% endfor %}
             <div class="mb-2">
                 <label for="email" class="form-label mb-0">
-                    {%  trans "Email address" %}
+                    {% trans "Email address" %}
                 </label>
                 <input type="email" name="login" class="form-control {% if form.login.errors %}is-invalid{% endif %}" id="email" autocomplete="email" value="{{ form.login.value|default:'' }}" required>
                 {% for error in form.login.errors %}
@@ -47,17 +48,17 @@
                 {% endfor %}
             </div>
 
-            <div id="password_section" class="mb-1">
+            <div class="mb-1">
                 <label for="password" class="form-label mb-0">
-                    {%  trans "Password" %}
+                    {% trans "Password" %}
                 </label>
-                <input type="password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="password" autocomplete="password">
+                <input type="password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="password" autocomplete="current-password">
                 {% for error in form.password.errors %}
                     <div class="invalid-feedback">{{ error }}</div>
                 {% endfor %}
             </div>
             <small class="form-text text-muted">
-                <a href="{% url 'account_reset_password' %}">
+                <a href="{% url "account_reset_password" %}">
                     {% trans "Forgot Password?" %}
                 </a>
             </small>
@@ -71,19 +72,12 @@
     <hr/>
 
     <div class="text-center">
+        <p class="mb-2">{% trans "Don't have an account yet?" %}</p>
+        {% include "snippets/edu_id_button.html" with url=edu_id_signup_url label=_("Create a new account with") classes="mb-2" only %}
+        <br/>
         <a href="{{ signup_url }}">
             {% trans "Create a new account (manually)" %}
         </a>
     </div>
 
-    {% addtoblock "js" %}
-        <script type="text/javascript">
-            function showPwdLogin(){
-                document.getElementById("pwd_login_btn").classList.add("d-none");
-                document.getElementById("pwd_login_section").classList.remove("d-none");
-            }
-        </script>
-    {% endaddtoblock %}
-
 {% endblock %}
-

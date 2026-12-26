@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tanzquotient Website\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 16:52+0100\n"
+"POT-Creation-Date: 2026-12-27 04:41-0600\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -29,11 +29,11 @@ msgstr "Reihe"
 msgid "Upcoming events and courses"
 msgstr "Bevorstehende Kurse und Events"
 
-#: cms_plugins/cms_plugins.py:206
+#: cms_plugins/cms_plugins.py:211
 msgid "Missing teacher information alert"
 msgstr "Hinweis über fehlende Informationen für Lehrer:innen"
 
-#: cms_plugins/cms_plugins.py:216
+#: cms_plugins/cms_plugins.py:223
 msgid ""
 "Note: This alert will only be displayed if the user is a teacher and their "
 "profile has missing information."
@@ -41,9 +41,13 @@ msgstr ""
 "Hinweis: Dieser Hinweis wird nur für Lehrpersonen angezeigt, bei denen im "
 "Profil noch wichtige Angaben fehlen."
 
-#: courses/admin_forms/copy_course_form.py:10
+#: courses/admin_forms/copy_course_form.py:18
 msgid "Offering to copy into"
 msgstr "Angebot zu kopieren in"
+
+#: courses/admin_forms/copy_course_form.py:60
+msgid "Select at least one course to copy."
+msgstr ""
 
 #: courses/admin_forms/move_to_waiting_list_form.py:9
 msgid "Notify via email?"
@@ -63,69 +67,69 @@ msgstr "Kurs auswählen"
 msgid "Inform subscriber about cancellation"
 msgstr "Informiere Abonnent über Stornierung"
 
-#: courses/admin_forms/send_course_email_form.py:15
+#: courses/admin_forms/send_course_email_form.py:14
 msgid "Email template"
 msgstr "E-Mail Vorlage"
 
-#: courses/admin_forms/send_course_email_form.py:16
+#: courses/admin_forms/send_course_email_form.py:15
 msgid "Can be left empty if Subject and Content are specified."
 msgstr "Kann leer gelassen werden, falls Betreff unf Inhalt angegeben werden."
 
-#: courses/admin_forms/send_course_email_form.py:21
-#: email_system/models/group_email.py:38
+#: courses/admin_forms/send_course_email_form.py:20
+#: email_system/models/group_email.py:52
 msgid "Subject"
 msgstr "Betreff"
 
-#: courses/admin_forms/send_course_email_form.py:22
+#: courses/admin_forms/send_course_email_form.py:21
 msgid "If left empty, uses subject of template."
 msgstr "Betreff wird aus Template übernommen falls leer."
 
-#: courses/admin_forms/send_course_email_form.py:26
+#: courses/admin_forms/send_course_email_form.py:25
 msgid "Content"
 msgstr "Inhalt"
 
-#: courses/admin_forms/send_course_email_form.py:27
+#: courses/admin_forms/send_course_email_form.py:26
 msgid "Compose your own text. Email template will not be used."
 msgstr "Schreibe einen eigenen Text. Die Email Template wird nicht verwendet."
 
-#: courses/admin_forms/send_course_email_form.py:29
+#: courses/admin_forms/send_course_email_form.py:28
 msgid "You can use the following placeholders:"
 msgstr "Du kannst die folgenden Platzhalter verwenden:"
 
-#: courses/admin_forms/send_course_email_form.py:37
+#: courses/admin_forms/send_course_email_form.py:36
 msgid "Send to Participants"
 msgstr "An Teilnehmende senden"
 
-#: courses/admin_forms/send_course_email_form.py:46
+#: courses/admin_forms/send_course_email_form.py:45
 msgid ""
 "Select the subscription state of participants that should receive the email:"
 msgstr ""
 "Wähle den Anmeldestatus aus, für welchen Teilnehmende diese Email bekommen "
 "sollen:"
 
-#: courses/admin_forms/send_course_email_form.py:53
+#: courses/admin_forms/send_course_email_form.py:52
 msgid "Send to Teachers"
 msgstr "An Lehrer:innen senden"
 
-#: courses/admin_forms/send_course_email_form.py:59
+#: courses/admin_forms/send_course_email_form.py:58
 msgid "Optional: Select Survey"
 msgstr "Optional Umfrage auswählen"
 
-#: courses/admin_forms/send_course_email_form.py:60
+#: courses/admin_forms/send_course_email_form.py:59
 msgid "If specified, you can use the 'survey_url' placeholder."
 msgstr ""
 "Falls eine Umfrage ausgewählt ist, kann der 'survey_url' Platzhalter "
 "verwendet werden."
 
-#: courses/admin_forms/send_course_email_form.py:66
+#: courses/admin_forms/send_course_email_form.py:65
 msgid "Optional: Expiration date for survey"
 msgstr "Optional: Ablaufdatum der Umfrage"
 
-#: courses/admin_forms/send_course_email_form.py:67
+#: courses/admin_forms/send_course_email_form.py:66
 msgid "Surveys will not expire if left empty."
 msgstr "Die Umfrage läuft nie ab, falls leer gelassen."
 
-#: courses/admin_forms/send_course_email_form.py:81
+#: courses/admin_forms/send_course_email_form.py:80
 msgid ""
 "Subject not specified. Please specify either a template or enter the subject "
 "directly!"
@@ -133,13 +137,23 @@ msgstr ""
 "Betreff nicht angegeben. Bitte gib ein Betreff an oder wähle eine Vorlage "
 "aus!"
 
-#: courses/admin_forms/send_course_email_form.py:88
+#: courses/admin_forms/send_course_email_form.py:87
 msgid ""
 "Content not specified. Please specify either a template or enter the content "
 "directly!"
 msgstr ""
 "Inhalt nicht angegeben. Bitte gib einen Inhalt an oder wähle eine Vorlage "
 "aus!"
+
+#: courses/admin_forms/switch_out_form.py:10
+msgid "Rejection reason for outgoing person"
+msgstr ""
+
+#: courses/admin_forms/switch_out_form.py:14
+#, fuzzy
+#| msgid "Inform subscriber about cancellation"
+msgid "Inform outgoing person about rejection"
+msgstr "Informiere Abonnent über Stornierung"
 
 #: courses/cms_apps.py:7
 msgid "Course Administration"
@@ -160,7 +174,7 @@ msgid "Replacements"
 msgstr "Aushelfen"
 
 #: courses/cms_toolbars.py:10 courses/templates/courses/list.html:6
-#: payment/services/offering_finance_teachers.py:219
+#: payment/services/offering_finance_teachers.py:238
 #: payment/templates/finance/offering/common/tabs.html:7
 #: payment/templates/finance/offering/unpaid/index.html:118
 msgid "Courses"
@@ -221,57 +235,57 @@ msgstr "Doppelte Benutzer:innen zusammenführen"
 msgid "Check confirmations"
 msgstr "Überprüfe Bestätigungen"
 
-#: courses/emailcenter.py:287
+#: courses/emailcenter.py:310
 #: courses/templates/courses/snippets/lesson_components/lessons.html:33
-#: courses/templatetags/courses_tags.py:64
+#: courses/templatetags/courses_tags.py:69
 msgid "Cancellations"
 msgstr "Ausfälle"
 
-#: courses/emailcenter.py:289
+#: courses/emailcenter.py:312
 #: courses/templates/courses/snippets/course_info.html:39
 #: courses/templates/user/snippets/subscription.html:70
 #: events/templates/events/snippets/event_info.html:13
 msgid "Costs"
 msgstr "Kosten"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:17
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:15
 msgid "Confirmed"
 msgstr "Bestätigt"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:22
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:20
 msgid "Matched"
 msgstr "Als Paar eingeteilt"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:29
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:27
 #: courses/figures/offering_lead_follow_couple.py:32
 #: courses/templates/courses/snippets/lead_follow_selector.html:14
 msgid "Lead"
 msgstr "Führen"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:39
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:37
 #: courses/figures/offering_lead_follow_couple.py:51
 #: courses/templates/courses/snippets/lead_follow_selector.html:28
 msgid "No preference"
 msgstr "Keine Präferenz"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:49
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:47
 #: courses/figures/offering_lead_follow_couple.py:70
 #: courses/templates/courses/snippets/lead_follow_selector.html:42
 msgid "Follow"
 msgstr "Geführt werden"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:59
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:57
 msgid "Free"
 msgstr "Frei"
 
-#: courses/figures/courses_confirmed_matched_lead_follow_free.py:76
+#: courses/figures/courses_confirmed_matched_lead_follow_free.py:74
 #: courses/templates/courses/snippets/lead_follow_selector.html:16
 #: courses/templates/courses/snippets/lead_follow_selector.html:30
 #: courses/templates/courses/snippets/lead_follow_selector.html:44
-#: courses/templates/courses/snippets/subscribe_form.html:41
-#: courses/templates/courses/snippets/subscribe_form.html:59
+#: courses/templates/courses/snippets/subscribe_form.html:46
+#: courses/templates/courses/snippets/subscribe_form.html:64
 #: courses/templates/courses/snippets/waiting_list_breakdown.html:7
-#: courses/views.py:203
+#: courses/views.py:219
 msgid "Waiting list"
 msgstr "Warteliste"
 
@@ -283,46 +297,59 @@ msgstr "Paare"
 msgid "Not required"
 msgstr "Nicht benötigt"
 
-#: courses/filters.py:109
+#: courses/filters.py:110
 msgid "Sent"
 msgstr "Verschickt"
 
-#: courses/filters.py:114
+#: courses/filters.py:115
 #: courses/templates/courses/snippets/student_status_input.html:12
 #: courses/templates/user/profile.html:155
 #: courses/templates/user/profile.html:163
-#: payment/services/offering_finance_teachers.py:310
+#: payment/services/offering_finance_teachers.py:267
 msgid "Yes"
 msgstr "Ja"
 
-#: courses/filters.py:115
+#: courses/filters.py:116
 #: courses/templates/courses/snippets/student_status_input.html:17
 #: courses/templates/user/profile.html:157
 #: courses/templates/user/profile.html:165
-#: payment/services/offering_finance_teachers.py:310
+#: payment/services/offering_finance_teachers.py:267
 msgid "No"
 msgstr "Nein"
 
-#: courses/filters.py:154
+#: courses/filters.py:180
 msgid "Style"
 msgstr "Stil"
 
-#: courses/filters.py:173
+#: courses/filters.py:203
 #: courses/templates/courses/plugins/replacements/index.html:194
 #: courses/templates/courses/snippets/course_comment.html:20
 #: courses/templates/courses/snippets/course_info.html:25
 msgid "Room"
 msgstr "Raum"
 
-#: courses/forms/subscribe_form.py:32 courses/forms/subscribe_form.py:43
+#: courses/forms/send_voucher_form.py:13 courses/forms/voucher_form.py:14
+#: courses/models/voucher.py:51
+msgid "Value of the voucher in CHF."
+msgstr "Wert des Gutscheins in CHF."
+
+#: courses/forms/send_voucher_form.py:20
+msgid "Reduction in percent (0-100)."
+msgstr "Rabatt in Prozent (0-100)."
+
+#: courses/forms/subscribe_form.py:33
+msgid "You must sign up together with a partner."
+msgstr ""
+
+#: courses/forms/subscribe_form.py:45 courses/forms/subscribe_form.py:56
 msgid "This field is required."
 msgstr "Pflichtfeld"
 
-#: courses/forms/subscribe_form.py:55
+#: courses/forms/subscribe_form.py:67
 msgid "You need to enter the email address of your partner."
 msgstr "Du musst die Mailadresse deines Partners/deiner Partnerin angeben."
 
-#: courses/forms/subscribe_form.py:67
+#: courses/forms/subscribe_form.py:79
 msgid ""
 "No user found with this email address. Please make sure your partner has an "
 "account"
@@ -330,15 +357,15 @@ msgstr ""
 "Die angegebene Mailadresse gehört zu keinem Benutzer. Stelle sicher, dass "
 "dein Partner bzw. deine Partnerin ein aktives Konto hat."
 
-#: courses/forms/subscribe_form.py:81
+#: courses/forms/subscribe_form.py:93
 msgid "Please check the upper/lower casing of this email address."
 msgstr "Bitte prüfe die gross/kleinschreibung der Emailadresse."
 
-#: courses/forms/subscribe_form.py:93
+#: courses/forms/subscribe_form.py:105
 msgid "You entered yourself as partner! Please enter someone else."
 msgstr "Du hast dich selbst eingetragen! Das ist nicht möglich."
 
-#: courses/forms/subscribe_form.py:102
+#: courses/forms/subscribe_form.py:115
 msgid ""
 "The partner you entered is already signed up or cannot subscribe to this "
 "course."
@@ -346,7 +373,7 @@ msgstr ""
 "Die angegebene Person ist bereits angemeldet oder kann für diesen Kurs nicht "
 "angemeldet werden."
 
-#: courses/forms/subscribe_form.py:111
+#: courses/forms/subscribe_form.py:125
 msgid ""
 "The partner you entered has overdue payments and can therefore not sign up "
 "for any courses."
@@ -355,18 +382,18 @@ msgstr ""
 "keine Kurse angemeldet werden."
 
 #: courses/forms/user_edit_from.py:18
-#: courses/services/data/teachers_overview.py:18
-#: payment/services/offering_finance_teachers.py:217
-#: payment/services/offering_finance_teachers.py:339
-#: payment/services/offering_finance_teachers.py:421
+#: courses/services/data/teachers_overview.py:31
+#: payment/services/offering_finance_teachers.py:236
+#: payment/services/offering_finance_teachers.py:298
+#: payment/services/offering_finance_teachers.py:379
 msgid "First name"
 msgstr "Vorname"
 
 #: courses/forms/user_edit_from.py:19
-#: courses/services/data/teachers_overview.py:18
-#: payment/services/offering_finance_teachers.py:218
-#: payment/services/offering_finance_teachers.py:340
-#: payment/services/offering_finance_teachers.py:421
+#: courses/services/data/teachers_overview.py:31
+#: payment/services/offering_finance_teachers.py:237
+#: payment/services/offering_finance_teachers.py:299
+#: payment/services/offering_finance_teachers.py:379
 msgid "Last name"
 msgstr "Nachname"
 
@@ -479,7 +506,7 @@ msgstr "Tipp: Hier kann auch HTML Code zum Formatieren eingegeben werden!"
 msgid "Select country"
 msgstr "Land auswählen"
 
-#: courses/forms/user_edit_from.py:111 courses/models/user_profile.py:149
+#: courses/forms/user_edit_from.py:111 courses/models/user_profile.py:170
 msgid "This display name is already in use. Please choose a different one."
 msgstr ""
 "Dieser Anzeigename wird bereits verwendet. Wähle bitte einen anderen aus."
@@ -488,33 +515,43 @@ msgstr ""
 msgid "This field is required if you are a student."
 msgstr "Pflichtfeld für Studierende"
 
-#: courses/forms/voucher_email_form.py:8 courses/forms/voucher_form.py:28
+#: courses/forms/voucher_email_form.py:8 courses/forms/voucher_form.py:32
 msgid "Custom message (English)."
 msgstr "Zusatzinformation (Englisch)"
 
-#: courses/forms/voucher_email_form.py:12 courses/forms/voucher_form.py:33
+#: courses/forms/voucher_email_form.py:12 courses/forms/voucher_form.py:37
 msgid "Custom message (German)."
 msgstr "Zusatzinformation (Deutsch)"
 
-#: courses/forms/voucher_form.py:14 courses/models/voucher.py:44
-msgid "Reduction in percent (0-100)."
-msgstr "Rabatt in Prozent (0-100)."
-
-#: courses/forms/voucher_form.py:16 courses/models/voucher.py:41
-msgid "Value of the voucher in CHF."
-msgstr "Wert des Gutscheins in CHF."
-
-#: courses/forms/voucher_form.py:19
+#: courses/forms/voucher_form.py:21
 msgid "Set expire date?"
 msgstr "Ablaufdatum setzen?"
 
-#: courses/forms/voucher_form.py:38
+#: courses/forms/voucher_form.py:42
 msgid "Internal comment for the voucher."
 msgstr "Interner Kommentar für Gutscheine."
 
-#: courses/forms/voucher_generation_form.py:9
-msgid "How many voucher should be generated?"
+#: courses/forms/voucher_generation_form.py:19
+#, fuzzy
+#| msgid "How many voucher should be generated?"
+msgid "How many vouchers should be generated?"
 msgstr "Wie viele Gutscheine sollen generiert werden?"
+
+#: courses/forms/voucher_generation_form.py:22
+#, fuzzy
+#| msgid "Recipients"
+msgid "Recipients (optional)"
+msgstr "Empfänger:innen"
+
+#: courses/forms/voucher_generation_form.py:27
+msgid ""
+"If set, each voucher will be assigned to one recipient. Count must equal "
+"number of vouchers."
+msgstr ""
+
+#: courses/forms/voucher_generation_form.py:37
+msgid "Number of recipients must match number of vouchers."
+msgstr ""
 
 #: courses/models/choices/attendance_state.py:11
 #: payment/templates/payment/courses/snippets/attendance_stats.html:15
@@ -541,7 +578,7 @@ msgstr "führen"
 msgid "follow"
 msgstr "folgen"
 
-#: courses/models/choices/leadfollow.py:12 courses/models/subscribe.py:378
+#: courses/models/choices/leadfollow.py:12 courses/models/subscribe.py:415
 msgid "no preference"
 msgstr "keine Präferenz"
 
@@ -593,7 +630,14 @@ msgstr "Samstag"
 msgid "Sunday"
 msgstr "Sonntag"
 
-#: courses/models/course.py:131
+#: courses/models/course.py:88
+msgid ""
+"Defines if users eligible for early sign-up can subscribe to this course (if "
+"checked, course early sign-up is enabled if offering early sign-up is "
+"enabled)."
+msgstr ""
+
+#: courses/models/course.py:144
 msgid ""
 "Shown only to participants of the course on the course page. Can be set by "
 "teachers in the frontend."
@@ -601,7 +645,7 @@ msgstr ""
 "Wird nur Teilnehmenden und Lehrpersonen des Kurses angezeigt. Kann von "
 "Lehrpersonen selbst bearbeitet werden."
 
-#: courses/models/course.py:139
+#: courses/models/course.py:152
 msgid ""
 "Shown only to participants of the course on the course page. Cannot be set "
 "by teachers in the frontend."
@@ -609,61 +653,67 @@ msgstr ""
 "Wird nur Teilnehmenden und Lehrpersonen des Kurses angezeigt. Kann nur von "
 "Admins bearbeitet werden."
 
-#: courses/models/course.py:560
+#: courses/models/course.py:219
+msgid ""
+"A course can be marked 'partner required at signup' only if its course type "
+"is a couple course."
+msgstr ""
+
+#: courses/models/course.py:635
 msgid "We did not receive any subscriptions yet."
 msgstr "Wir haben noch keine Anmeldungen erhalten."
 
-#: courses/models/course.py:573
+#: courses/models/course.py:648
 #: courses/templates/courses/snippets/waiting_list_breakdown.html:12
 msgid "Currently there is:"
 msgstr "Aktuelle angemeldet ist:"
 
-#: courses/models/course.py:574
+#: courses/models/course.py:649
 #: courses/templates/courses/snippets/waiting_list_breakdown.html:10
 msgid "Currently there are:"
 msgstr "Aktuell angemeldet sind:"
 
-#: courses/models/course.py:578
+#: courses/models/course.py:653
 msgid "We received one subscription so far."
 msgstr "Wir haben bis jetzt eine Anmeldungen erhalten."
 
-#: courses/models/course.py:579
+#: courses/models/course.py:654
 msgid "We received {} subscriptions so far."
 msgstr "Wir haben bis jetzt {} Anmeldungen erhalten."
 
-#: courses/models/course.py:594 courses/templatetags/courses_tags.py:369
+#: courses/models/course.py:669 courses/templatetags/courses_tags.py:396
 msgid "One couple"
 msgstr "Ein Paar"
 
-#: courses/models/course.py:596
+#: courses/models/course.py:671
 msgid "{} couples"
 msgstr "{} Paare"
 
-#: courses/models/course.py:600 courses/templatetags/courses_tags.py:387
+#: courses/models/course.py:675 courses/templatetags/courses_tags.py:418
 msgid "One individual follower"
 msgstr "Eine Person, die geführt werden möchte"
 
-#: courses/models/course.py:602
+#: courses/models/course.py:677
 msgid "{} individual followers"
 msgstr "{} Personen, die geführt werden möchten"
 
-#: courses/models/course.py:606 courses/templatetags/courses_tags.py:379
+#: courses/models/course.py:681 courses/templatetags/courses_tags.py:408
 msgid "One individual leader"
 msgstr "Eine Person, die führen möchte"
 
-#: courses/models/course.py:608
+#: courses/models/course.py:683
 msgid "{} individual leaders"
 msgstr "{} Personen, die führen möchten"
 
-#: courses/models/course.py:612 courses/templatetags/courses_tags.py:395
+#: courses/models/course.py:687 courses/templatetags/courses_tags.py:428
 msgid "One person with no lead or follow preference"
 msgstr "Eine Person ohne Präferenz bezüglich Führen"
 
-#: courses/models/course.py:614
+#: courses/models/course.py:689
 msgid "{} people with no lead or follow preference"
 msgstr "{} Personen ohne Präferenz bezüglich Führen"
 
-#: courses/models/course.py:636
+#: courses/models/course.py:711
 msgid ""
 "With this one couple is possible in total, but at least {} couples are "
 "needed."
@@ -671,7 +721,7 @@ msgstr ""
 "Aktuell ist somit ein Paar möglich, aber es werden mindestens {} Paare "
 "benötigt."
 
-#: courses/models/course.py:639
+#: courses/models/course.py:714
 msgid ""
 "With this {} couples are possible in total, but at least {} couples are "
 "needed."
@@ -679,19 +729,25 @@ msgstr ""
 "Aktuell sind somit {} Paare möglich, aber es werden mindestens {} Paare "
 "benötigt."
 
-#: courses/models/course.py:642
+#: courses/models/course.py:717
 msgid "At least {} couples are needed."
 msgstr "Es werden mindestens {} Paare benötigt."
 
-#: courses/models/course.py:648
+#: courses/models/course.py:723
 msgid "At least one more person is needed"
 msgstr "Es wird noch eine weitere Person benötigt."
 
-#: courses/models/course.py:649
+#: courses/models/course.py:724
 msgid "At least {} more people are needed."
 msgstr "Es werden noch {} Personen benötigt."
 
-#: courses/models/course_type.py:51
+#: courses/models/course_type.py:20
+msgid ""
+"Course types that allow for early subscription (within time bounds) to "
+"courses if this type."
+msgstr ""
+
+#: courses/models/course_type.py:50
 msgid ""
 "Shown only to participants of courses of this type on the course page. "
 "Cannot be set by teachers in the frontend."
@@ -707,11 +763,23 @@ msgstr "Interner Name des Angebots."
 msgid "Title of the offering shown to users."
 msgstr "Öffentlicher Name des Angebots."
 
-#: courses/models/offering.py:55
+#: courses/models/offering.py:48
+msgid ""
+"Defines if users eligible for early sign-up can subscribe to courses in this "
+"offering."
+msgstr ""
+
+#: courses/models/offering.py:53
 msgid "Max days for early sign-up"
 msgstr "Max. Tage für vorzeitige Anmeldung"
 
-#: courses/models/offering.py:97
+#: courses/models/offering.py:57
+msgid ""
+"Maximum days between the last lesson of the preceding course and the first "
+"one of the succeeding course to be eligible for early sign-up (if applicable)"
+msgstr ""
+
+#: courses/models/offering.py:88
 msgid ""
 "If not empty, will automatically send a survey invitation to all "
 "participants in each course, as soon as the respective course is over."
@@ -719,7 +787,7 @@ msgstr ""
 "If not empty, will automatically send a survey invitation to all "
 "participants in each course, as soon as the respective course is over."
 
-#: courses/models/room.py:28
+#: courses/models/room.py:32
 msgid ""
 "Information on how to get to the room. E.g. where it is located, what "
 "entrance to use, or any additional information."
@@ -727,7 +795,7 @@ msgstr ""
 "Informationen, wie man zum Raum kommt, z.B. wo er liegt, welchen Eingang man "
 "verwenden muss, sowie weitere Zusatzinformationen."
 
-#: courses/models/room.py:37
+#: courses/models/room.py:41
 msgid ""
 "Instructions for teachers/staff. E.g. how to get access, how to use the "
 "sound system, noise regulations, etc."
@@ -736,7 +804,7 @@ msgstr ""
 "wie die Musikanlage verwendet werden kann, welche Ruheschutzmassnahmen "
 "existieren, etc."
 
-#: courses/models/room.py:46
+#: courses/models/room.py:50
 msgid ""
 "Important notes for this room, that will be shown together with the course "
 "description. E.g. required ASVZ membership, notes on last minute "
@@ -746,35 +814,55 @@ msgstr ""
 "angezeigt werden. Zum Beispiel, dass eine ASVZ Mitgliedschaft benötigt wird, "
 "ein Hinweis, dass kurzfristige Absagen möglich sind, etc."
 
-#: courses/models/room.py:56
+#: courses/models/room.py:60
 msgid "Shown only to participants who are confirmed for a course in this room."
 msgstr "Wird nur Teilnehmenden eines Kurses in diesem Raum angezeigt."
 
-#: courses/models/subscribe.py:381
+#: courses/models/room_access_code.py:13
+#, fuzzy
+#| msgid "Published"
+msgid "Public"
+msgstr "Veröffentlicht"
+
+#: courses/models/room_access_code.py:14
+#: courses/templates/user/snippets/course_teacher_actions.html:26
+#: payment/templates/payment/courses/participants.html:11
+msgid "Participants"
+msgstr "Teilnehmende"
+
+#: courses/models/room_access_code.py:17
+msgid "People responsible (teachers, DJs, organizers,...)"
+msgstr ""
+
+#: courses/models/room_access_code.py:19
+msgid "Staff"
+msgstr ""
+
+#: courses/models/subscribe.py:418
 #: courses/templates/courses/plugins/replacements/index.html:263
 msgid "leader"
 msgstr "führen"
 
-#: courses/models/subscribe.py:382
+#: courses/models/subscribe.py:419
 #: courses/templates/courses/plugins/replacements/index.html:263
 msgid "follower"
 msgstr "geführt werden"
 
-#: courses/models/subscribe.py:385
+#: courses/models/subscribe.py:422
 msgid "no preference, assigned as leader"
 msgstr "keine Präferenz, zum führen eingeteilt"
 
-#: courses/models/subscribe.py:386
+#: courses/models/subscribe.py:423
 msgid "no preference, assigned as follower"
 msgstr "keine Präferenz, zum geführt werden eingeteilt"
 
-#: courses/models/user_profile.py:78
+#: courses/models/user_profile.py:98
 msgid ""
 "If True, the user agrees to share personal data with the partner in couple "
 "courses."
 msgstr ""
 
-#: courses/models/user_profile.py:100
+#: courses/models/user_profile.py:121
 msgid ""
 "Profile picture. Only available to teachers and board members. Will be "
 "center cropped and rescaled to 512x512px upon upload."
@@ -782,53 +870,95 @@ msgstr ""
 "Profilbild. Nur für Lehrpersonen und Vorstand. Wird beim Upload mittig auf "
 "ein Quadrat zugeschnitten und auf 512x512px skaliert."
 
-#: courses/models/voucher.py:50
+#: courses/models/voucher.py:57
 msgid "Used to redeem voucher."
 msgstr "Wir zum Einlösen des Gutscheins verwendet"
 
-#: courses/models/voucher.py:54
+#: courses/models/voucher.py:64
 msgid "If not set, the voucher will not expire."
 msgstr "Falls nicht gesetzt, wird der Gutschein kein Ablaufdatum haben."
 
-#: courses/models/voucher.py:58
+#: courses/models/voucher.py:68
 msgid "Will be generated."
 msgstr "Wird generiert."
 
-#: courses/models/voucher.py:65
+#: courses/models/voucher.py:75
 msgid "The voucher was applied for this subscription."
 msgstr "Der Gutschein wurde für diese Anmeldung eingelöst"
 
-#: courses/models/voucher.py:71
+#: courses/models/voucher.py:81
 msgid "Optional description of the purpose of the voucher."
 msgstr "Optionaler Kommentar zum Gutscheinzweck"
 
-#: courses/models/voucher.py:79
+#: courses/models/voucher.py:89
 msgid "User that the voucher was sent to."
 msgstr "Person, an die der Gutschein gesendet wurde."
 
-#: courses/services/data/teachers_overview.py:20
+#: courses/services/data/teachers_overview.py:33
 msgid "Total years"
 msgstr "Summe Jahre"
 
-#: courses/services/data/teachers_overview.py:20
+#: courses/services/data/teachers_overview.py:33
 msgid "Total hours"
 msgstr "Summe Stunden"
 
-#: courses/services/general.py:52
+#: courses/services/data/teachers_overview.py:85
+#: events/filters/event_date_filter.py:10
+#: events/templates/events/snippets/event_extended_info.html:9
+#: payment/templates/finance/account/detail.html:37
+#: payment/templates/payment/subscription/index.html:69
+#: payment/templates/payment/subscription/index.html:78
+#: payment/templates/payment/subscription/index.html:84
+msgid "Date"
+msgstr "Datum"
+
+#: courses/services/data/teachers_overview.py:85
+#: courses/templates/courses/plugins/replacements/index.html:188
+#: courses/templates/courses/snippets/offering_components/offering_list_course_table.html:6
+#: payment/services/offering_finance_teachers.py:58
+#: payment/templates/finance/offering/courses/index.html:12
+#: payment/templates/finance/offering/unpaid/index.html:12
+#: payment/templates/payment/counter/details.html:22
+#: payment/templates/payment/courses/confirm.html:20
+#: payment/templates/payment/subscription/index.html:52
+msgid "Course"
+msgstr "Kurs"
+
+#: courses/services/data/teachers_overview.py:85
+msgid "Duration"
+msgstr "Dauer"
+
+#: courses/services/data/teachers_overview.py:85
+msgid "Salary per lesson"
+msgstr "Honorar pro Lektion"
+
+#: courses/services/data/teachers_overview.py:108
+#: payment/templates/finance/account/detail.html:78
+#: payment/templates/finance/offering/courses/index.html:15
+#: payment/templates/finance/offering/courses/index.html:80
+msgid "Total"
+msgstr "Total"
+
+#: courses/services/data/teachers_overview.py:109
+#, python-format
+msgid "Lessons: %(count)d"
+msgstr "Lektionen: %(count)d"
+
+#: courses/services/general.py:68
 #: events/templates/events/snippets/event_list.html:4
 #: events/templates/events/snippets/event_list_entry.html:3
 msgid "No entry fee"
 msgstr "Freier Eintritt"
 
-#: courses/services/general.py:56
+#: courses/services/general.py:72
 msgid "free for students"
 msgstr "Kostenlos für Studierende"
 
-#: courses/services/general.py:58 courses/services/general.py:69
+#: courses/services/general.py:74 courses/services/general.py:85
 msgid "otherwise {:g} CHF"
 msgstr "sonst {:g} CHF"
 
-#: courses/services/general.py:67
+#: courses/services/general.py:83
 msgid "{:g} CHF for students"
 msgstr "{:g} CHF für Studierende"
 
@@ -866,48 +996,60 @@ msgstr ""
 "{} Paare können nicht getrennt werden, da sie in einem ungültigen Zustand "
 "sind"
 
-#: courses/services/matching/do_matching.py:169
+#: courses/services/matching/do_matching.py:159
 msgid "{} couples matched successfully"
 msgstr "{} Paare erfolgreich zugeordnet"
 
-#: courses/services/matching/do_matching.py:175
+#: courses/services/matching/do_matching.py:165
 msgid "No couple matched"
 msgstr "Keine Paare zugeordnet"
 
-#: courses/services/offerings.py:113
+#: courses/services/offerings.py:119
 msgid "Irregular weekday"
 msgstr "Unregelmässiger Wochentag"
 
-#: courses/services/offerings.py:122
+#: courses/services/offerings.py:130
 msgid "Unknown month"
 msgstr "Unbekannter Monat"
 
-#: courses/services/subscriptions.py:166
+#: courses/services/subscriptions.py:167
 msgid "{} of {} confirmed successfully"
 msgstr "{} von {} erfolgreich bestätigt"
 
-#: courses/services/subscriptions.py:260
+#: courses/services/subscriptions.py:263
 msgid "{} unrejected successfully"
 msgstr "{} Abweisung erfolgreich rückgängig gemacht"
 
-#: courses/services/subscriptions.py:317
+#: courses/services/subscriptions.py:320
 msgid "{} subscriptions were not confirmed because no partner set"
 msgstr ""
 "{} Anmeldung wurden nicht bestätigt, da kein:e Partner:in gesetzt wurde"
 
-#: courses/services/teachers.py:46
-msgid "{} of {} welcomed successfully"
-msgstr "{} von {} erfolgreich begrüsst"
-
-#: courses/services/teachers.py:63
-msgid "{} of {} teachers reset successfully"
-msgstr "{} von {} Lehrern erfolgreich zurückgesetzt"
+#: courses/services/teachers.py:43
+msgid ""
+"{} of {} welcome emails dispatched. Please allow a few minutes for all "
+"emails to be sent."
+msgstr ""
 
 #: courses/templates/courses/archive.html:6
 #: courses/templates/courses/list.html:19
 #: events/templates/events/archive.html:6
 msgid "Archive"
 msgstr "Archiv"
+
+#: courses/templates/courses/auth/action_download_vouchers.html:11
+#: payment/templates/payment/subscription/index.html:20
+#: payment/templates/payment/subscription/snippets/payment_options.html:108
+#: survey/templates/survey/components/download.html:3
+#: templates/snippets/download.html:3
+msgid "Download"
+msgstr "Download"
+
+#: courses/templates/courses/auth/action_download_vouchers.html:11
+#, fuzzy
+#| msgid "Voucher"
+msgid "voucher(s)"
+msgstr "Gutschein"
 
 #: courses/templates/courses/auth/action_move_to_waiting_list.html:11
 #, fuzzy
@@ -917,6 +1059,7 @@ msgstr "Emailoptionen"
 
 #: courses/templates/courses/auth/action_send_course_email.html:11
 #: courses/templates/courses/snippets/user_contact.html:2
+#: groups/admin/active_teacher_admin.py:27
 msgid "Email"
 msgstr "E-Mail"
 
@@ -947,6 +1090,10 @@ msgstr ""
 msgid "Voucher options"
 msgstr "Gutscheinoptionen"
 
+#: courses/templates/courses/auth/action_switch_out.html:35
+msgid "Switch out"
+msgstr ""
+
 #: courses/templates/courses/auth/offering_overview.html:12
 msgid "Download summary of this offering here:"
 msgstr "Lade eine Zusammenfassung von diesem Angebot hier herunter:"
@@ -962,7 +1109,7 @@ msgstr "Anmeldungen nach Kursen"
 #: courses/templates/courses/auth/profile.html:5
 #: courses/templates/user/profile.html:5 courses/templates/user/profile.html:9
 #: templates/account/change_password.html:5
-#: templates/menu/desktop_user_menu.html:48
+#: templates/menu/desktop_user_menu.html:57
 #: templates/menu/mobile_user_menu.html:12
 msgid "Profile"
 msgstr "Profil"
@@ -979,9 +1126,29 @@ msgstr "Profil bearbeiten"
 msgid "Back to profile"
 msgstr "Zurück zum Profil"
 
-#: courses/templates/courses/auth/profile.html:36
+#: courses/templates/courses/auth/profile.html:14
+msgid "Please review and complete your profile."
+msgstr ""
+
+#: courses/templates/courses/auth/profile.html:16
+msgid ""
+"Your account was created with your Switch edu-ID. Check the information "
+"below, add what is missing and save your profile."
+msgstr ""
+
+#: courses/templates/courses/auth/profile.html:45
 msgid "Update Profile"
 msgstr "Profil aktualisieren"
+
+#: courses/templates/courses/auth/snippets/voucher_email_preview.html:23
+#, fuzzy
+#| msgid "Email Addresses"
+msgid "Email preview"
+msgstr "Email Adressen"
+
+#: courses/templates/courses/auth/snippets/voucher_email_preview.html:25
+msgid "The highlighted fields update as you type."
+msgstr ""
 
 #: courses/templates/courses/auth/subscription_overview.html:8
 msgid "Subscription Overview"
@@ -997,16 +1164,24 @@ msgstr "Reguläre Angebote"
 msgid "Workshops"
 msgstr "Workshops"
 
+#: courses/templates/courses/auth/teacher_lessons.html:10
+msgid "Back to teachers overview"
+msgstr "Zurück zur Lehrpersonenübersicht"
+
+#: courses/templates/courses/auth/teacher_lessons.html:20
+msgid "No lessons found."
+msgstr "Keine Lektionen gefunden."
+
 #: courses/templates/courses/course_subscribe_form.html:18
 #: courses/templates/courses/course_subscribe_status.html:19
-#: courses/templates/courses/snippets/detail.html:10
+#: courses/templates/courses/snippets/detail.html:13
 #: courses/templates/courses/snippets/offering_components/offering.html:7
 #: courses/templates/courses/subscription_cancellation_confirmation.html:19
 msgid "Preview"
 msgstr "Vorschau"
 
 #: courses/templates/courses/course_subscribe_form.html:32
-#: courses/templates/courses/snippets/subscribe_form.html:207
+#: courses/templates/courses/snippets/subscribe_form.html:214
 #: templates/account/signup.html:8
 msgid "Sign Up"
 msgstr "Registrieren"
@@ -1150,7 +1325,7 @@ msgid "Log in"
 msgstr "Anmelden"
 
 #: courses/templates/courses/plugins/next_lessons/index.html:29
-#: payment/templates/payment/lesson/attendance_check.html:44
+#: payment/templates/payment/lesson/attendance_check.html:41
 msgid "Replacement"
 msgstr "Aushilfe"
 
@@ -1302,17 +1477,6 @@ msgid "Are you sure you want to claim this spot?"
 msgstr ""
 "Bist du dir sicher, dass du die Kursanmeldung als bezahlt markieren möchtest?"
 
-#: courses/templates/courses/plugins/replacements/index.html:188
-#: courses/templates/courses/snippets/offering_components/offering_list_course_table.html:6
-#: payment/services/offering_finance_teachers.py:57
-#: payment/templates/finance/offering/courses/index.html:12
-#: payment/templates/finance/offering/unpaid/index.html:12
-#: payment/templates/payment/counter/details.html:22
-#: payment/templates/payment/courses/confirm.html:20
-#: payment/templates/payment/subscription/index.html:41
-msgid "Course"
-msgstr "Kurs"
-
 #: courses/templates/courses/plugins/replacements/index.html:191
 #, fuzzy
 #| msgid "Date & Time"
@@ -1335,9 +1499,15 @@ msgstr "Abbrechen"
 msgid "Claim"
 msgstr "Aushilfe wird eingetragen"
 
+#: courses/templates/courses/room_calendar/calendar.html:5
+#, fuzzy
+#| msgid "Add to calendar"
+msgid "Room Calendar"
+msgstr "Zum Kalender hinzufügen"
+
 #: courses/templates/courses/snippets/address_input.html:3
-#: courses/templates/user/profile.html:105
-#: payment/services/offering_finance_teachers.py:421
+#: courses/templates/user/profile.html:109
+#: payment/services/offering_finance_teachers.py:379
 msgid "Address"
 msgstr "Adresse"
 
@@ -1373,13 +1543,13 @@ msgid "Confirm"
 msgstr "Bestätigen"
 
 #: courses/templates/courses/snippets/course_comment.html:12
-#: payment/services/offering_finance_teachers.py:196
+#: payment/services/offering_finance_teachers.py:215
 #: payment/templates/finance/account/detail.html:25
 msgid "with"
 msgstr "mit"
 
 #: courses/templates/courses/snippets/course_comment.html:14
-#: courses/templates/courses/snippets/course_info.html:14 courses/views.py:223
+#: courses/templates/courses/snippets/course_info.html:14 courses/views.py:239
 #: payment/templates/finance/offering/common/tabs.html:18
 #: survey/templates/survey/components/survey_course_hint.html:16
 msgid "Teachers"
@@ -1465,15 +1635,15 @@ msgstr "Die Evaluation für diesen Kurs ist geschlossen."
 msgid "You can only review courses that you already completed."
 msgstr "Du kannst nur Kurse bewerten, die du auch abgeschlossen hast."
 
-#: courses/templates/courses/snippets/course_reviews.html:5
+#: courses/templates/courses/snippets/course_reviews.html:7
 msgid "Reviews"
 msgstr "Bewertungen"
 
-#: courses/templates/courses/snippets/course_reviews.html:7
+#: courses/templates/courses/snippets/course_reviews.html:10
 msgid "Reviews for "
 msgstr "Bewertungen für "
 
-#: courses/templates/courses/snippets/course_reviews.html:9
+#: courses/templates/courses/snippets/course_reviews.html:12
 msgid "Reviews the teachers got for other courses"
 msgstr "Bewertungen die die Lehrpersonen für andere Kursen bekommen haben"
 
@@ -1481,18 +1651,19 @@ msgstr "Bewertungen die die Lehrpersonen für andere Kursen bekommen haben"
 msgid "No reviews yet."
 msgstr "Noch keine Bewertungen."
 
-#: courses/templates/courses/snippets/course_reviews_section.html:20
+#: courses/templates/courses/snippets/course_reviews_section.html:21
 #: courses/templates/courses/snippets/offering_components/offering.html:34
 #: templates/snippets/collapsible_list.html:13
 msgid "Show more"
 msgstr "Mehr anzeigen"
 
-#: courses/templates/courses/snippets/detail.html:8
+#: courses/templates/courses/snippets/detail.html:11
 #: courses/templates/courses/snippets/subscription_info_list_item.html:3
 #: courses/templates/user/snippets/course_as_teacher.html:7
-#: events/templates/events/snippets/event_banner.html:6
-#: events/templates/events/snippets/event_list.html:27
-#: events/templates/events/snippets/event_title.html:5
+#: events/templates/events/snippets/event_banner.html:11
+#: events/templates/events/snippets/event_category_card.html:25
+#: events/templates/events/snippets/event_list.html:31
+#: events/templates/events/snippets/event_title.html:9
 msgid "Cancelled"
 msgstr "Abgesagt"
 
@@ -1630,13 +1801,18 @@ msgstr "Weniger anzeigen"
 msgid "others"
 msgstr "weitere"
 
-#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_div.html:33
-#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_row.html:30
+#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_div.html:35
+#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_row.html:32
+msgid "Multiple locations"
+msgstr ""
+
+#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_div.html:37
+#: courses/templates/courses/snippets/offering_components/offering_list_course_entry_row.html:34
 msgid "Currently unknown"
 msgstr "Zur Zeit unbekannt"
 
 #: courses/templates/courses/snippets/offering_components/offering_list_course_table.html:12
-#: courses/templates/user/snippets/course_as_teacher.html:23
+#: courses/templates/user/snippets/course_as_teacher.html:30
 msgid "Location"
 msgstr "Ort"
 
@@ -1645,7 +1821,7 @@ msgid "External link"
 msgstr "Externer Link"
 
 #: courses/templates/courses/snippets/offering_components/offering_list_course_table.html:18
-#: payment/services/offering_finance_teachers.py:59
+#: payment/services/offering_finance_teachers.py:60
 msgid "Status"
 msgstr "Status"
 
@@ -1686,18 +1862,106 @@ msgstr "noch mehr Teilnehmende benötigt"
 msgid "Subscription status"
 msgstr "Anmeldungsstatus"
 
+#: courses/templates/courses/snippets/partner_required_badge.html:3
+#, fuzzy
+#| msgid "Not required"
+msgid "Partner required"
+msgstr "Nicht benötigt"
+
 #: courses/templates/courses/snippets/regular_lesson_exceptions.html:7
 msgid "no lesson"
 msgstr "kein Unterricht"
 
-#: courses/templates/courses/snippets/room_disclaimer.html:4
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:7
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:29
+msgid "Room access code"
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:10
+msgid "No room access code is provided for the next lesson of this course."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:12
+msgid "No room access code is provided for this event."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:16
+msgid ""
+"You are seeing this message because you are a staff member, teacher, or DJ."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:17
+msgid "You may ignore this if the room does not require an access code."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:21
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:46
+#: courses/templates/courses/snippets/room_instructions.html:44
+msgid "Go to the room admin page."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:31
+msgid "Room access codes"
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:40
+msgid ""
+"The following access code to the room is currently set to only be visible to "
+"staff and people responsible for the course/event (teachers, DJs,...)"
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:42
+msgid ""
+"The following access code to the room is currently set to only be visible to "
+"staff."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:52
+msgid "Please use this code to enter the room or pick up the key:"
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:59
+msgid "Revealing this code is logged."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_access_code_wrapper.html:63
+#, fuzzy
+#| msgid "Postal code"
+msgid "Reveal code"
+msgstr "PLZ"
+
+#: courses/templates/courses/snippets/room_disclaimer.html:6
 msgid "Room notice"
 msgstr "Raumhinweis"
+
+#: courses/templates/courses/snippets/room_disclaimer.html:8
+#, fuzzy
+#| msgid "Room notice"
+msgid "Room notices"
+msgstr "Raumhinweis"
+
+#: courses/templates/courses/snippets/room_instructions.html:32
+#, fuzzy
+#| msgid "Registration"
+msgid "Room instructions"
+msgstr "Registrieren"
+
+#: courses/templates/courses/snippets/room_instructions.html:41
+msgid ""
+"These instructions are visible only to staff and teachers of this course. "
+"You are seeing them because you are staff."
+msgstr ""
+
+#: courses/templates/courses/snippets/room_instructions.html:48
+msgid ""
+"These instructions are visible only to staff and teachers of this course. "
+"You are seeing them because you are a teacher."
+msgstr ""
 
 #: courses/templates/courses/snippets/room_modal.html:33
 #: courses/templates/courses/snippets/styles_modal.html:51
 #: courses/templates/courses/snippets/user_form.html:5
-#: courses/templates/courses/snippets/user_modal.html:74
+#: courses/templates/courses/snippets/user_modal.html:69
 #: courses/templates/courses/snippets/user_profile_form.html:8
 #: payment/templates/finance/offering/teachers/snippets/mark_completed_modal.html:22
 #: templates/account/change_password.html:19
@@ -1746,19 +2010,23 @@ msgstr "Video"
 msgid "Playlist"
 msgstr "Playlist"
 
-#: courses/templates/courses/snippets/subscribe_form.html:37
+#: courses/templates/courses/snippets/subscribe_form.html:28
+msgid "For this course, you must sign up together with a partner."
+msgstr ""
+
+#: courses/templates/courses/snippets/subscribe_form.html:42
 msgid "Without partner"
 msgstr "Ohne Partner:in"
 
-#: courses/templates/courses/snippets/subscribe_form.html:55
+#: courses/templates/courses/snippets/subscribe_form.html:60
 msgid "With partner"
 msgstr "Mit Partner:in"
 
-#: courses/templates/courses/snippets/subscribe_form.html:71
+#: courses/templates/courses/snippets/subscribe_form.html:77
 msgid "Do you want to lead or follow?"
 msgstr "Möchtest du führen oder geführt werden?"
 
-#: courses/templates/courses/snippets/subscribe_form.html:85
+#: courses/templates/courses/snippets/subscribe_form.html:91
 msgid ""
 "Please note, that we will assign partners based on lead / follow "
 "preferences, not based on gender."
@@ -1766,7 +2034,7 @@ msgstr ""
 "Hinweis: Wir teilen Partner:innen basierend auf den hier angegeben "
 "Präferenzen zu, das Geschlecht wird nicht berücksichtigt."
 
-#: courses/templates/courses/snippets/subscribe_form.html:86
+#: courses/templates/courses/snippets/subscribe_form.html:92
 msgid ""
 "If you indicate no preference, we will assign you a fixed role based on the "
 "number of leaders and followers signed up for this course."
@@ -1774,33 +2042,32 @@ msgstr ""
 "Falls du keine Präferenz angibst, teilen wir dir eine fixe Rolle zu, "
 "basierend darauf wie viele Leute führen bzw. geführt werden wollen"
 
-#: courses/templates/courses/snippets/subscribe_form.html:91
-#: courses/templates/courses/snippets/subscribe_form.html:131
-#: courses/templates/user/snippets/student_status.html:7
-#: courses/templates/user/snippets/student_status.html:33
+#: courses/templates/courses/snippets/subscribe_form.html:97
+#: courses/templates/courses/snippets/subscribe_form.html:138
+#: courses/templates/user/snippets/student_status.html:4
 msgid "Student status"
 msgstr "Studierendenstatus"
 
-#: courses/templates/courses/snippets/subscribe_form.html:98
+#: courses/templates/courses/snippets/subscribe_form.html:105
 msgid "Within your couple, will you lead or follow?"
 msgstr "Möchtest du im Paar führen oder geführt werden?"
 
-#: courses/templates/courses/snippets/subscribe_form.html:105
+#: courses/templates/courses/snippets/subscribe_form.html:112
 msgid "Email address of your partner"
 msgstr "Email Adresse deines Partners/deiner Partnerin"
 
-#: courses/templates/courses/snippets/subscribe_form.html:117
+#: courses/templates/courses/snippets/subscribe_form.html:124
 msgid ""
 "Provide the email address your partner used to register on this website."
 msgstr ""
 "Gib die Email-Adresse an, mit der sich dein Partner/deine Partnerin auf "
 "dieser Website registriert hat."
 
-#: courses/templates/courses/snippets/subscribe_form.html:121
+#: courses/templates/courses/snippets/subscribe_form.html:128
 msgid "Or select one of your past partners:"
 msgstr "Oder wähle von deinen vergangenen Partner:innen aus:"
 
-#: courses/templates/courses/snippets/subscribe_form.html:134
+#: courses/templates/courses/snippets/subscribe_form.html:141
 msgid ""
 "Please tell your partner to check their student status in their profile, to "
 "make sure they can benefit from the reduced course fee."
@@ -1809,37 +2076,37 @@ msgstr ""
 "eingetragenen Studierendenstatus überprüfen soll, um vom reduzierten "
 "Kurspreis zu profitieren."
 
-#: courses/templates/courses/snippets/subscribe_form.html:159
+#: courses/templates/courses/snippets/subscribe_form.html:166
 msgid "Experience"
 msgstr "Erfahrung"
 
-#: courses/templates/courses/snippets/subscribe_form.html:164
+#: courses/templates/courses/snippets/subscribe_form.html:171
 msgid "Briefly describe your dancing experience"
 msgstr "Beschreibe deine Tanzerfahrung kurz und bündig"
 
-#: courses/templates/courses/snippets/subscribe_form.html:177
+#: courses/templates/courses/snippets/subscribe_form.html:184
 #: payment/templates/finance/account/detail.html:41
 #: survey/templates/survey/changed_answers.html:29
 msgid "Comment"
 msgstr "Kommentar"
 
-#: courses/templates/courses/snippets/subscribe_form.html:179
+#: courses/templates/courses/snippets/subscribe_form.html:186
 msgid "Anything you want us to know?"
 msgstr "Würdest du uns gerne etwas mitteilen?"
 
-#: courses/templates/courses/snippets/subscribe_form.html:186
+#: courses/templates/courses/snippets/subscribe_form.html:193
 msgid "General terms and conditions"
 msgstr "Allgemeine Geschäftsbedingungen"
 
-#: courses/templates/courses/snippets/subscribe_form.html:191
+#: courses/templates/courses/snippets/subscribe_form.html:198
 msgid "View the general terms and conditions"
 msgstr "Sieh dir unsere Allgemeine Geschäftsbedingungen an"
 
-#: courses/templates/courses/snippets/subscribe_form.html:199
+#: courses/templates/courses/snippets/subscribe_form.html:206
 msgid "I accept the general terms and conditions."
 msgstr "Ich akzeptiere die Allgemeine Geschäftsbedingungen."
 
-#: courses/templates/courses/snippets/subscribe_form.html:202
+#: courses/templates/courses/snippets/subscribe_form.html:209
 msgid "You must accept the general terms and conditions."
 msgstr "Du musst die Allgemeine Geschäftsbedingungen akzeptieren"
 
@@ -1932,8 +2199,16 @@ msgstr "Auf der Warteliste"
 msgid "early sign-up"
 msgstr "vorzeitige Anmeldung"
 
+#: courses/templates/courses/snippets/teaching_since.html:7
+msgid "Teaching for Tanzquotient since"
+msgstr "Unterrichtet im Tanzquotient seit"
+
+#: courses/templates/courses/snippets/teaching_since.html:10
+msgid "Courses taught for Tanzquotient"
+msgstr "Für den Tanzquotient unterrichtete Kurse"
+
 #: courses/templates/courses/snippets/user_contact.html:5
-#: payment/services/offering_finance_teachers.py:421
+#: payment/services/offering_finance_teachers.py:379
 msgid "Phone"
 msgstr "Telefon"
 
@@ -1943,36 +2218,26 @@ msgid "Some inputs are invalid"
 msgstr "Einige Eingaben sind ungültig"
 
 #: courses/templates/courses/snippets/user_modal.html:34
-#: courses/templates/user/profile.html:128
+#: courses/templates/user/profile.html:132
 msgid "Teacher"
 msgstr "Lehrer:in"
 
-#: courses/templates/courses/snippets/user_modal.html:38
-#: courses/templates/user/profile.html:131
-msgid "Teaching for Tanzquotient since"
-msgstr "Unterrichtet im Tanzquotient seit"
-
-#: courses/templates/courses/snippets/user_modal.html:41
-#: courses/templates/user/profile.html:134
-msgid "Courses taught for Tanzquotient"
-msgstr "Für den Tanzquotient unterrichtete Kurse"
-
-#: courses/templates/courses/snippets/user_modal.html:44
+#: courses/templates/courses/snippets/user_modal.html:39
 #: courses/templates/user/profile.html:141
 #: payment/templates/finance/offering/unpaid/index.html:54
 msgid "Board member"
 msgstr "Vorstand"
 
-#: courses/templates/courses/snippets/user_modal.html:51
+#: courses/templates/courses/snippets/user_modal.html:46
 #: courses/templates/user/profile.html:85 templates/footer.html:14
 msgid "Contact"
 msgstr "Kontakt"
 
-#: courses/templates/courses/snippets/user_modal.html:62
+#: courses/templates/courses/snippets/user_modal.html:57
 msgid "About"
 msgstr "Über"
 
-#: courses/templates/courses/snippets/user_modal.html:66
+#: courses/templates/courses/snippets/user_modal.html:61
 msgid "No info available"
 msgstr "Keine Informationen verfügbar"
 
@@ -1981,8 +2246,8 @@ msgid "Add salary Payment Info (only required for teachers and helpers)"
 msgstr "Zahlungsdaten eingeben (Nur für Lehrer:innen und Helfer:innen nötig)"
 
 #: courses/templates/courses/snippets/user_profile_form_payment.html:9
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:42
-#: payment/services/offering_finance_teachers.py:327
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:41
+#: payment/services/offering_finance_teachers.py:286
 #: payment/templates/payment/subscription/snippets/payment_state_alert.html:19
 msgid "Note"
 msgstr "Bemerkung"
@@ -1990,6 +2255,40 @@ msgstr "Bemerkung"
 #: courses/templates/courses/snippets/user_profile_form_payment.html:10
 msgid "You need to update your payment information on SwissSalary as well."
 msgstr "Bitte aktualisiere deine Zahlungsdaten auch auf SwissSalary."
+
+#: courses/templates/courses/snippets/vouchers_card.html:3
+#, fuzzy
+#| msgid "Your Role"
+msgid "Your vouchers"
+msgstr "Deine Rolle"
+
+#: courses/templates/courses/snippets/vouchers_card.html:6
+#: payment/templates/payment/subscription/snippets/voucher_form.html:8
+msgid "Below are the vouchers we have emailed you directly."
+msgstr ""
+
+#: courses/templates/courses/snippets/vouchers_card.html:7
+#: payment/templates/payment/subscription/snippets/voucher_form.html:9
+msgid "However, please note that TQ vouchers are transferable."
+msgstr ""
+
+#: courses/templates/courses/snippets/vouchers_card.html:19
+#: payment/templates/payment/subscription/snippets/voucher_form.html:22
+#, fuzzy
+#| msgid "Expired"
+msgid "Expires"
+msgstr "Abgelaufen"
+
+#: courses/templates/courses/snippets/vouchers_card.html:21
+#: payment/templates/payment/subscription/snippets/voucher_form.html:24
+msgid "No expiry"
+msgstr ""
+
+#: courses/templates/courses/snippets/vouchers_card.html:28
+#, fuzzy
+#| msgid "Voucher"
+msgid "No vouchers"
+msgstr "Gutschein"
 
 #: courses/templates/courses/subscription_cancellation_confirmation.html:10
 msgid "Subscription cancelled"
@@ -2021,8 +2320,8 @@ msgid "We have sent them a confirmation email as well."
 msgstr "Wir deine:r Partner:in ebenfalls eine Bestätigung gesendet."
 
 #: courses/templates/payment/account/info.html:4
-#: courses/templates/user/profile.html:118
-#: payment/services/offering_finance_teachers.py:428
+#: courses/templates/user/profile.html:122
+#: payment/services/offering_finance_teachers.py:386
 msgid "IBAN"
 msgstr "IBAN"
 
@@ -2059,7 +2358,7 @@ msgid "Personal details"
 msgstr "Persönliche Daten"
 
 #: courses/templates/user/profile.html:58
-#: payment/services/offering_finance_teachers.py:423
+#: payment/services/offering_finance_teachers.py:381
 msgid "Birth date"
 msgstr "Geburtsdatum"
 
@@ -2068,22 +2367,22 @@ msgid "Body height"
 msgstr "Körpergrösse"
 
 #: courses/templates/user/profile.html:67
-#: payment/services/offering_finance_teachers.py:424
+#: payment/services/offering_finance_teachers.py:382
 msgid "Nationality"
 msgstr "Nationalität"
 
 #: courses/templates/user/profile.html:71
-#: payment/services/offering_finance_teachers.py:425
+#: payment/services/offering_finance_teachers.py:383
 msgid "Residence permit"
 msgstr "Aufenthaltsbewilligung"
 
 #: courses/templates/user/profile.html:75
-#: payment/services/offering_finance_teachers.py:426
+#: payment/services/offering_finance_teachers.py:384
 msgid "AHV number"
 msgstr "AHV Nummer"
 
 #: courses/templates/user/profile.html:79
-#: payment/services/offering_finance_teachers.py:427
+#: payment/services/offering_finance_teachers.py:385
 msgid "Zemis number"
 msgstr "ZEMIS Nummer"
 
@@ -2099,12 +2398,12 @@ msgid ""
 "first name and initial will be shared."
 msgstr ""
 
-#: courses/templates/user/profile.html:116
+#: courses/templates/user/profile.html:120
 msgid "Bank account"
 msgstr "Kontonummer"
 
-#: courses/templates/user/profile.html:120
-#: payment/services/offering_finance_teachers.py:429
+#: courses/templates/user/profile.html:124
+#: payment/services/offering_finance_teachers.py:387
 msgid "Bank"
 msgstr "Bank"
 
@@ -2117,6 +2416,8 @@ msgid "Preferences"
 msgstr "Einstellungen"
 
 #: courses/templates/user/profile.html:153
+#: templates/newsletter/newsletter.html:4
+#: templates/newsletter/newsletter.html:6
 msgid "Newsletter"
 msgstr "Newsletter"
 
@@ -2128,12 +2429,21 @@ msgstr "Get involved"
 msgid "About me"
 msgstr "Über mich"
 
-#: courses/templates/user/snippets/course_as_teacher.html:14
+#: courses/templates/user/snippets/course_as_teacher.html:11
+msgid "Finished"
+msgstr ""
+
+#: courses/templates/user/snippets/course_as_teacher.html:15
+#: events/filters/event_date_filter.py:24
+msgid "Upcoming"
+msgstr "Bevorstehend"
+
+#: courses/templates/user/snippets/course_as_teacher.html:21
 #: courses/templates/user/snippets/subscription.html:33
 msgid "Lessons"
 msgstr "Lektionen"
 
-#: courses/templates/user/snippets/course_as_teacher.html:19
+#: courses/templates/user/snippets/course_as_teacher.html:26
 #: courses/templates/user/snippets/subscription.html:45
 #: courses/templates/user/user_courses.html:45
 msgid "Add to calendar"
@@ -2146,11 +2456,6 @@ msgstr "Zur Kursseite"
 #: courses/templates/user/snippets/course_teacher_actions.html:17
 msgid "Details & edit"
 msgstr "Details & bearbeiten"
-
-#: courses/templates/user/snippets/course_teacher_actions.html:26
-#: payment/templates/payment/courses/participants.html:11
-msgid "Participants"
-msgstr "Teilnehmende"
 
 #: courses/templates/user/snippets/course_teacher_actions.html:36
 msgid "Attendance"
@@ -2165,7 +2470,8 @@ msgid "Log teacher presence"
 msgstr "Lehrer:innen-Anwesenheiten erfassen"
 
 #: courses/templates/user/snippets/course_teacher_actions.html:69
-#: templates/footer.html:78 templates/menu/desktop_user_menu.html:6
+#: events/templates/events/event_detail.html:32 templates/footer.html:82
+#: templates/menu/desktop_user_menu.html:6
 #: templates/menu/mobile_admin_menu.html:7
 msgid "Admin area"
 msgstr "Adminbereich"
@@ -2199,16 +2505,16 @@ msgstr ""
 "5 Minuten nehmen könntest um uns Feedback zu geben. Vielen Dank!"
 
 #: courses/templates/user/snippets/open_surveys.html:17
-#: courses/templates/user/snippets/open_surveys.html:31
+#: courses/templates/user/snippets/open_surveys.html:32
 msgid "Review now"
 msgstr "Jetzt bewerten"
 
-#: courses/templates/user/snippets/open_surveys.html:25
+#: courses/templates/user/snippets/open_surveys.html:26
 #: payment/templates/finance/account/detail.html:23
 msgid "Show"
 msgstr "Zeige"
 
-#: courses/templates/user/snippets/open_surveys.html:25
+#: courses/templates/user/snippets/open_surveys.html:26
 msgid "more"
 msgstr "mehr"
 
@@ -2220,32 +2526,40 @@ msgstr "Teilnehmende-Liste herunterladen"
 msgid "Contacts (.vcard)"
 msgstr "Kontakte (vCard)"
 
-#: courses/templates/user/snippets/student_status.html:10
+#: courses/templates/user/snippets/student_status.html:8
 #: templates/account/email.html:29
 msgid "Verified"
 msgstr "Bestätigt"
 
-#: courses/templates/user/snippets/student_status.html:12
+#: courses/templates/user/snippets/student_status.html:10
 msgid "Valid until"
 msgstr "Gültig bis"
 
-#: courses/templates/user/snippets/student_status.html:17
+#: courses/templates/user/snippets/student_status.html:12
 msgid "Expired"
 msgstr "Abgelaufen"
 
-#: courses/templates/user/snippets/student_status.html:19
+#: courses/templates/user/snippets/student_status.html:14
 msgid "Not verified"
 msgstr "Nicht verifiziert"
 
-#: courses/templates/user/snippets/student_status.html:25
-msgid "Connect your account to Switch edu-ID"
-msgstr "Verbinde dein Konto mit Switch edu-ID"
+#: courses/templates/user/snippets/student_status.html:20
+msgid "Connect with"
+msgstr "Verbinden mit"
 
-#: courses/templates/user/snippets/student_status.html:35
+#: courses/templates/user/snippets/student_status.html:25
+msgid "Renew"
+msgstr "Erneuern"
+
+#: courses/templates/user/snippets/student_status.html:27
+msgid "Verify student status"
+msgstr "Studierendenstatus bestätigen"
+
+#: courses/templates/user/snippets/student_status.html:33
 msgid "Student"
 msgstr "Student:in"
 
-#: courses/templates/user/snippets/student_status.html:38
+#: courses/templates/user/snippets/student_status.html:36
 msgid "Legi"
 msgstr "Legi"
 
@@ -2286,10 +2600,10 @@ msgstr ""
 "Gutscheinen:"
 
 #: courses/templates/user/snippets/subscription.html:95
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:21
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:34
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:20
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:33
 #: payment/cms_toolbars.py:10
-#: payment/templates/payment/subscription/index.html:60
+#: payment/templates/payment/subscription/index.html:83
 msgid "Payment"
 msgstr "Bezahlung"
 
@@ -2346,26 +2660,26 @@ msgstr "Wir haben die Bezahlung erhalten. Vielen Dank!"
 msgid "Show details"
 msgstr "Details anzeigen"
 
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:8
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:7
 #: payment/templates/finance/offering/common/tabs.html:13
 #: payment/templates/finance/offering/unpaid/index.html:116
 msgid "Unpaid subscriptions"
 msgstr "Unbezahlte Anmeldungen"
 
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:11
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:10
 msgid "You have unpaid subscriptions to the following courses:"
 msgstr "Die folgenden Kurse wurde noch nicht bezahlt:"
 
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:15
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:14
 msgid "OVERDUE"
 msgstr "ÜBERFÄLLIGE"
 
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:19
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:32
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:18
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:31
 msgid "Go to"
 msgstr "Gehe zu"
 
-#: courses/templates/user/snippets/unpaid_subscriptions_list.html:43
+#: courses/templates/user/snippets/unpaid_subscriptions_list.html:42
 #: payment/templates/payment/subscription/snippets/payment_state_alert.html:20
 msgid "It can take up to a week for your payment to be acquired by our system."
 msgstr ""
@@ -2377,7 +2691,7 @@ msgstr ""
 #: courses/templates/user/user_courses.html:37
 #: payment/templates/payment/courses/list.html:5
 #: payment/templates/payment/courses/list.html:10
-#: templates/menu/desktop_user_menu.html:45
+#: templates/menu/desktop_user_menu.html:54
 #: templates/menu/mobile_user_menu.html:7
 msgid "My Courses"
 msgstr "Meine Kurse"
@@ -2410,123 +2724,74 @@ msgstr "Keine Anmeldungen"
 msgid "Show available courses"
 msgstr "Verfügbare Kurse anzeigen"
 
-#: courses/templatetags/courses_tags.py:371
+#: courses/templatetags/courses_tags.py:398
 msgid "couples"
 msgstr "Paare"
 
-#: courses/templatetags/courses_tags.py:381
+#: courses/templatetags/courses_tags.py:410
 msgid "individual leaders"
 msgstr "Personen, die führen möchten"
 
-#: courses/templatetags/courses_tags.py:389
+#: courses/templatetags/courses_tags.py:420
 msgid "individual followers"
 msgstr "Personen, die geführt werden möchten"
 
-#: courses/templatetags/courses_tags.py:398
+#: courses/templatetags/courses_tags.py:431
 msgid "people with no lead or follow preference"
 msgstr "Personen ohne Präferenz bezüglich Führen"
 
-#: courses/templatetags/courses_tags.py:430
+#: courses/templatetags/courses_tags.py:467
 msgid "You cancelled"
 msgstr "Abgemeldet"
 
-#: courses/templatetags/courses_tags.py:432
-#: payment/services/offering_finance_teachers.py:132
+#: courses/templatetags/courses_tags.py:469
+#: payment/services/offering_finance_teachers.py:155
 msgid "Course cancelled"
 msgstr "Kurs abgesagt"
 
-#: courses/templatetags/courses_tags.py:433
+#: courses/templatetags/courses_tags.py:470
 msgid "Rejected"
 msgstr "Abgelehnt"
 
-#: courses/templatetags/courses_tags.py:439
+#: courses/templatetags/courses_tags.py:476
 msgid "You deregistered from this course"
 msgstr "Du hast dich von diesem Kurs abgemeldet."
 
-#: courses/templatetags/courses_tags.py:441
+#: courses/templatetags/courses_tags.py:478
 msgid "This course could unfortunately not take place."
 msgstr "Dieser Kurs konnte leider nicht stattfinden."
 
-#: courses/templatetags/courses_tags.py:442
+#: courses/templatetags/courses_tags.py:479
 msgid "Rejected subscription info"
 msgstr "Leider mussten wir die Anmeldung ablehnen."
 
-#: courses/views.py:206
+#: courses/views.py:222
 msgid "Tentative"
 msgstr "Nicht bestätigt"
 
-#: courses/views.py:437 templates/menu/desktop_user_menu.html:12
-#: templates/menu/mobile_admin_menu.html:17
+#: courses/views.py:490 templates/menu/desktop_user_menu.html:14
+#: templates/menu/mobile_admin_menu.html:19
 msgid "Teachers overview"
 msgstr "Übersicht Lehrer:innen"
 
-#: courses/services/data/teachers_overview.py
-msgid "Duration"
-msgstr "Dauer"
-
-#: courses/services/data/teachers_overview.py
-msgid "Salary per lesson"
-msgstr "Honorar pro Lektion"
-
-#: courses/views.py
+#: courses/views.py:501
 #, python-format
 msgid "Lessons taught by %(teacher)s"
 msgstr "Von %(teacher)s unterrichtete Lektionen"
 
-#: courses/templates/courses/auth/teacher_lessons.html
-msgid "Back to teachers overview"
-msgstr "Zurück zur Lehrpersonenübersicht"
-
-#: courses/templates/courses/auth/teacher_lessons.html
-msgid "No lessons found."
-msgstr "Keine Lektionen gefunden."
-
-#: courses/services/data/teachers_overview.py
-#, python-format
-msgid "Lessons: %(count)d"
-msgstr "Lektionen: %(count)d"
-
-#: templates/snippets/table.html
-msgid "Filter"
-msgstr "Filter"
-
-#: templates/snippets/table.html
-msgid "Clear filter"
-msgstr "Filter zurücksetzen"
-
-#: templates/snippets/table.html
-msgid "Filter…"
-msgstr "Filtern…"
-
-#: templates/snippets/table.html
-msgid "min"
-msgstr "min"
-
-#: templates/snippets/table.html
-msgid "max"
-msgstr "max"
-
-#: templates/snippets/table.html
-msgid "to"
-msgstr "bis"
-
-#: templates/snippets/table.html
-msgid "The last row shows the totals of all rows, not only the filtered ones."
-msgstr "Die letzte Zeile zeigt die Summen aller Zeilen, nicht nur der gefilterten."
-
-#: courses/views.py:447
+#: courses/views.py:525
 msgid "By subscription status"
 msgstr "Nach Anmeldungsstatus"
 
-#: courses/views.py:450
+#: courses/views.py:529
 msgid "By affiliation"
 msgstr "Nach Zugehörigkeit"
 
-#: courses/views.py:453
+#: courses/views.py:533
 msgid "By matching states"
 msgstr "Nach Matching Status"
 
-#: courses/views.py:456
+#: courses/views.py:537
 msgid "By lead and follow"
 msgstr "Nach Lead und Follow Angaben"
 
@@ -2534,27 +2799,45 @@ msgstr "Nach Lead und Follow Angaben"
 msgid "Emails"
 msgstr "E-Mails"
 
-#: email_system/models/generated_individual_email.py:24
+#: email_system/models/generated_individual_email.py:23
 msgid "Generated individual Email"
 msgstr "Generierte einzelne Email"
 
-#: email_system/models/group_email.py:12
+#: email_system/models/generated_individual_email.py:24
+#, fuzzy
+#| msgid "Generated individual Email"
+msgid "Generated individual emails"
+msgstr "Generierte einzelne Email"
+
+#: email_system/models/group_email.py:18
 msgid "Target group"
 msgstr "Zielgruppe"
 
-#: email_system/models/group_email.py:20
+#: email_system/models/group_email.py:26
 msgid "Reply-To address"
 msgstr "Antwortadresse"
 
-#: email_system/models/group_email.py:40
+#: email_system/models/group_email.py:34
+#, fuzzy
+#| msgid "Unsubscribe"
+msgid "Include unsubscribe"
+msgstr "Abmelden"
+
+#: email_system/models/group_email.py:37
+msgid ""
+"Add List-Unsubscribe headers and an unsubscribe link to the email. REQUIRED "
+"for marketing/newsletter emails."
+msgstr ""
+
+#: email_system/models/group_email.py:54
 msgid "Message"
 msgstr "Nachricht"
 
-#: email_system/models/group_email.py:40
+#: email_system/models/group_email.py:54
 msgid "Content of the email"
 msgstr "Inhalt der Email"
 
-#: email_system/models/group_email.py:57
+#: email_system/models/group_email.py:71
 msgid "Group Email"
 msgstr "Group Email"
 
@@ -2568,16 +2851,23 @@ msgstr "Email Adressen"
 
 #: email_system/templates/email_system/unsubscribe.html:5
 #: email_system/templates/email_system/unsubscribe.html:9
+#: email_system/templates/email_system/unsubscribe.html:25
 msgid "Unsubscribe"
 msgstr "Abmelden"
 
-#: email_system/templates/email_system/unsubscribe.html:16
+#: email_system/templates/email_system/unsubscribe.html:17
 msgid "Successfully unsubscribed!"
 msgstr "Erfolgreich abgemeldet"
 
-#: email_system/templates/email_system/unsubscribe.html:18
-msgid "Invalide unsubscribe url. Please send us an email to unsubscribe."
+#: email_system/templates/email_system/unsubscribe.html:19
+#, fuzzy
+#| msgid "Invalide unsubscribe url. Please send us an email to unsubscribe."
+msgid "Invalid unsubscribe URL. Please send us an email to unsubscribe."
 msgstr "Ungültiger link. Sende uns doch bitte eine Email, um dich abzumelden."
+
+#: email_system/templates/email_system/unsubscribe.html:22
+msgid "Click the button below to unsubscribe."
+msgstr ""
 
 #: events/cms_apps.py:7 events/cms_plugins/events_plugin.py:20
 #: events/cms_toolbars.py:10 events/cms_toolbars.py:13
@@ -2616,29 +2906,24 @@ msgstr "Event Anmeldungen"
 msgid "Event Categories"
 msgstr "Event Kategorien"
 
-#: events/filters/event_date_filter.py:10
-#: events/templates/events/snippets/event_extended_info.html:9
-#: payment/templates/finance/account/detail.html:37
-#: payment/templates/payment/subscription/index.html:61
-msgid "Date"
-msgstr "Datum"
-
-#: events/filters/event_date_filter.py:24
-msgid "Upcoming"
-msgstr "Bevorstehend"
-
 #: events/filters/event_date_filter.py:25
 msgid "This year"
 msgstr "Dieses Jahr"
 
-#: events/models/event.py:134
+#: events/models/event.py:152 templates/snippets/table.html:6
 msgid "from"
 msgstr "von"
 
-#: events/models/event_category.py:27 partners/models/partner.py:26
+#: events/models/event_category.py:29 partners/models/partner.py:26
 msgid "Will be center cropped and rescaled to 720x405px (16:9) upon upload."
 msgstr ""
 "Wird beim Upload mittig auf 16:9 zugeschnitten und auf 720x405px skaliert."
+
+#: events/models/event_category.py:68
+#, fuzzy
+#| msgid "Event Categories"
+msgid "event categories"
+msgstr "Event Kategorien"
 
 #: events/templates/events/archive.html:14
 msgid "No events in the archive."
@@ -2652,35 +2937,49 @@ msgstr "Registrierung erfolgreich!"
 msgid "Registration successfully removed!"
 msgstr "Registrierung erfolgreich entfernt!"
 
-#: events/templates/events/event_detail.html:34
+#: events/templates/events/event_detail.html:36
+msgid "No responsible person assigned"
+msgstr ""
+
+#: events/templates/events/event_detail.html:40
+msgid "Responsible"
+msgstr ""
+
+#: events/templates/events/event_detail.html:56
+#, fuzzy
+#| msgid "Course Admin"
+msgid "Event Admin"
+msgstr "Kursadministration"
+
+#: events/templates/events/event_detail.html:65
 msgid "Limited number of guests"
 msgstr "Begrenzte Teilnehmerzahl"
 
-#: events/templates/events/event_detail.html:37
+#: events/templates/events/event_detail.html:68
 msgid "Max."
 msgstr "Max."
 
-#: events/templates/events/event_detail.html:43
+#: events/templates/events/event_detail.html:75
 msgid "available"
 msgstr "verfügbar"
 
-#: events/templates/events/event_detail.html:47
+#: events/templates/events/event_detail.html:80
 msgid "fully booked"
 msgstr "ausgebucht"
 
-#: events/templates/events/event_detail.html:57
+#: events/templates/events/event_detail.html:90
 msgid "Registration"
 msgstr "Registrieren"
 
-#: events/templates/events/event_detail.html:61
+#: events/templates/events/event_detail.html:95
 msgid "You are registered"
 msgstr "Du bist registriert"
 
-#: events/templates/events/event_detail.html:64
+#: events/templates/events/event_detail.html:98
 msgid "You can not make it?"
 msgstr "Du kannst nicht kommen?"
 
-#: events/templates/events/event_detail.html:67
+#: events/templates/events/event_detail.html:101
 msgid ""
 "Remove your registration in case you are not coming to the event to give "
 "someone else your spot. Thanks!"
@@ -2688,15 +2987,15 @@ msgstr ""
 "Bitte hier abmelden, falls du nicht kommen kannst. Das gibt einer anderen "
 "Person die Möglichkeit einen Platz zu bekommen."
 
-#: events/templates/events/event_detail.html:70
+#: events/templates/events/event_detail.html:105
 msgid "Unregister"
 msgstr "Abmelden"
 
-#: events/templates/events/event_detail.html:74
+#: events/templates/events/event_detail.html:109
 msgid "Secure a spot for this event by registering here."
 msgstr "Sichere einen Platz, indem du dich hier registrierst."
 
-#: events/templates/events/event_detail.html:77
+#: events/templates/events/event_detail.html:113
 msgid "Register now"
 msgstr "Jetzt Registrieren"
 
@@ -2704,7 +3003,16 @@ msgstr "Jetzt Registrieren"
 msgid "No events planned."
 msgstr "Keine Events geplant."
 
-#: events/templates/events/snippets/event_banner.html:11
+#: events/templates/events/snippets/event_banner.html:6
+#: events/templates/events/snippets/event_category_card.html:23
+#: events/templates/events/snippets/event_list.html:27
+#: events/templates/events/snippets/event_title.html:5
+#, fuzzy
+#| msgid "Published"
+msgid "Unpublished"
+msgstr "Veröffentlicht"
+
+#: events/templates/events/snippets/event_banner.html:16
 msgid "Special"
 msgstr "Special"
 
@@ -2712,7 +3020,7 @@ msgstr "Special"
 msgid "Show details & register"
 msgstr "Details anzeigen & registrieren"
 
-#: events/templates/events/snippets/event_category_card.html:29
+#: events/templates/events/snippets/event_category_card.html:34
 msgid "More"
 msgstr "Mehr"
 
@@ -2723,7 +3031,7 @@ msgstr "Ort"
 
 #: events/templates/events/snippets/event_extended_info.html:21
 #: events/templates/events/snippets/event_info.html:8
-#: events/templates/events/snippets/event_list.html:46
+#: events/templates/events/snippets/event_list.html:47
 #: events/templates/events/snippets/event_list_entry.html:4
 msgid "Venue not yet set"
 msgstr "Ort noch nicht festgelegt"
@@ -2742,7 +3050,7 @@ msgid "Free of charge"
 msgstr "Kostenlos"
 
 #: events/templates/events/snippets/event_list.html:10
-#: partners/models/partner.py:35
+#: groups/admin/active_teacher_admin.py:23 partners/models/partner.py:35
 #: payment/templates/payment/counter/details.html:16
 #: payment/templates/payment/courses/confirm.html:16
 #: payment/templates/payment/courses/participants.html:48
@@ -2757,13 +3065,89 @@ msgstr "Datum & Uhrzeit"
 msgid "Not yet set"
 msgstr "Noch nicht festgelegt"
 
-#: faq/cms_plugins.py:17
+#: faq/cms_plugins.py:18
 msgid "FAQ"
 msgstr "FAQ"
+
+#: groups/admin/active_teacher_admin.py:31
+#, fuzzy
+#| msgid "Login"
+msgid "Last login"
+msgstr "Anmelden"
+
+#: groups/admin/active_teacher_admin.py:35
+msgid "Added"
+msgstr ""
+
+#: groups/admin/active_teacher_admin.py:38
+msgid "Automatically"
+msgstr ""
+
+#: groups/admin/active_teacher_admin.py:40
+msgid "Manually"
+msgstr ""
+
+#: groups/admin/active_teacher_admin.py:41
+#, python-format
+msgid "Manually by %(name)s"
+msgstr ""
+
+#: groups/admin/active_teacher_admin.py:58
+#, python-format
+msgid ""
+"Currently teaching, so they will be added again at the next group update: "
+"%(names)s"
+msgstr ""
 
 #: groups/apps.py:7
 msgid "Groups"
 msgstr "Gruppen"
+
+#: groups/models/active_teacher.py:24
+msgid "User"
+msgstr ""
+
+#: groups/models/active_teacher.py:27
+#, fuzzy
+#| msgid "Manually mark as paid"
+msgid "Manually added at"
+msgstr "Manuell als bezahlt markieren"
+
+#: groups/models/active_teacher.py:36
+msgid "Manually added by"
+msgstr ""
+
+#: groups/models/active_teacher.py:40
+#, fuzzy
+#| msgid "Add teacher"
+msgid "Active teacher"
+msgstr "Lehrer:in hinzufügen"
+
+#: groups/models/active_teacher.py:41
+#, fuzzy
+#| msgid "teachers"
+msgid "Active teachers"
+msgstr "Lehrer:innen"
+
+#: groups/models/active_teacher.py:45
+#, fuzzy
+#| msgid "This account is inactive."
+msgid "This account is deactivated."
+msgstr "Dieses Konto ist inaktiv."
+
+#: groups/templates/admin/groups/group_change_form.html:8
+#, fuzzy
+#| msgid "Email options"
+msgid "Email this group"
+msgstr "Emailoptionen"
+
+#: groups/templates/admin/groups/group_change_form.html:19
+msgid "Members of this group are managed automatically."
+msgstr ""
+
+#: groups/templates/admin/groups/group_change_form.html:21
+msgid "View, add or remove members"
+msgstr ""
 
 #: organisation/cms_plugins.py:9
 msgid "Managing Committee"
@@ -2790,8 +3174,8 @@ msgid "Visit partner"
 msgstr "Zum Partner"
 
 #: payment/cms_toolbars.py:13
-#: payment/templates/payment/subscription/index.html:53
-#: payment/templates/payment/subscription/snippets/payment_options.html:19
+#: payment/templates/payment/subscription/index.html:65
+#: payment/templates/payment/subscription/snippets/payment_options.html:21
 msgid "Voucher"
 msgstr "Gutschein"
 
@@ -2831,27 +3215,27 @@ msgstr "Der eingegebene Gutscheincode existiert nicht"
 msgid "The specified voucher code has already been used"
 msgstr "Der eingegebene Gutscheincode wurde bereits verwendet"
 
-#: payment/forms.py:40
+#: payment/forms.py:39
 msgid "The specified voucher code is expired"
 msgstr "Der eingegebene Gutscheincode ist abgelaufen"
 
-#: payment/forms.py:44
+#: payment/forms.py:43
 msgid "Please enter a valid USI"
 msgstr "Bitte gib eine gültige USI ein"
 
-#: payment/forms.py:47
+#: payment/forms.py:46
 msgid "Unique Course Identifier (USI)"
 msgstr "Eindeutige Kursnummer (USI)"
 
-#: payment/forms.py:62
+#: payment/forms.py:61
 msgid "Voucher Code"
 msgstr "Gutscheincode"
 
-#: payment/forms.py:70
+#: payment/forms.py:69
 msgid "Select year"
 msgstr "Jahr auswählen"
 
-#: payment/forms.py:75
+#: payment/forms.py:74
 msgid "Select month"
 msgstr "Monat auswählen"
 
@@ -2863,98 +3247,98 @@ msgstr "Postfinance XML"
 msgid "ZKB CSV"
 msgstr "ZKB CSV"
 
-#: payment/services/offering_finance_teachers.py:58
+#: payment/services/offering_finance_teachers.py:59
 msgid "Teachers per lesson"
 msgstr "Lehrer:innen nach Lektion"
 
-#: payment/services/offering_finance_teachers.py:64
+#: payment/services/offering_finance_teachers.py:65
 msgid "Offering"
 msgstr "Kursangebot"
 
-#: payment/services/offering_finance_teachers.py:67
+#: payment/services/offering_finance_teachers.py:68
 #: payment/templates/finance/offering/unpaid/index.html:14
 msgid "Actions"
 msgstr "Aktionen"
 
-#: payment/services/offering_finance_teachers.py:100
+#: payment/services/offering_finance_teachers.py:121
 msgid "Course completed"
 msgstr "Kurs abgeschlossen"
 
-#: payment/services/offering_finance_teachers.py:102
+#: payment/services/offering_finance_teachers.py:123
 #: payment/templates/payment/courses/snippets/teacher_presence_form.html:103
 msgid "Mark as completed"
 msgstr "Als abgeschlossen markieren"
 
-#: payment/services/offering_finance_teachers.py:113
+#: payment/services/offering_finance_teachers.py:134
 msgid "Mark all as completed"
 msgstr "Alle als abgeschlossen markieren"
 
-#: payment/services/offering_finance_teachers.py:136
+#: payment/services/offering_finance_teachers.py:159
 msgid "Course marked as completed"
 msgstr "Der Kurs ist als abgeschlossen markiert"
 
-#: payment/services/offering_finance_teachers.py:141
+#: payment/services/offering_finance_teachers.py:162
 msgid "Course is not over yet"
 msgstr "Der Kurs ist noch nicht fertig."
 
-#: payment/services/offering_finance_teachers.py:149
+#: payment/services/offering_finance_teachers.py:170
 msgid "Lessons without teachers"
 msgstr "Lektionen ohne Lehrpersonen"
 
-#: payment/services/offering_finance_teachers.py:160
+#: payment/services/offering_finance_teachers.py:181
 msgid "Some lessons have more than two teachers"
 msgstr "Manche Lektionen haben mehr als zwei Lehrpersonen"
 
-#: payment/services/offering_finance_teachers.py:170
+#: payment/services/offering_finance_teachers.py:191
 msgid "Not all lessons have the same number of teachers"
 msgstr "Nicht alle Lektionen haben die selbe Anzahl an Lehrpersonen"
 
-#: payment/services/offering_finance_teachers.py:176
+#: payment/services/offering_finance_teachers.py:197
 msgid "Everything looks good"
 msgstr "Es sieht alles gut aus"
 
-#: payment/services/offering_finance_teachers.py:195
+#: payment/services/offering_finance_teachers.py:214
 msgid "lessons"
 msgstr "Lektionen"
 
-#: payment/services/offering_finance_teachers.py:195
+#: payment/services/offering_finance_teachers.py:214
 msgid "lesson"
 msgstr "Lektion"
 
-#: payment/services/offering_finance_teachers.py:196
+#: payment/services/offering_finance_teachers.py:215
 msgid "teachers"
 msgstr "Lehrer:innen"
 
-#: payment/services/offering_finance_teachers.py:196
+#: payment/services/offering_finance_teachers.py:215
 msgid "teacher"
 msgstr "Lehrer:in"
 
-#: payment/services/offering_finance_teachers.py:220
+#: payment/services/offering_finance_teachers.py:239
 msgid "Main teacher"
 msgstr "Hauptlehrperson"
 
-#: payment/services/offering_finance_teachers.py:221
-#: payment/services/offering_finance_teachers.py:341
+#: payment/services/offering_finance_teachers.py:240
+#: payment/services/offering_finance_teachers.py:300
 msgid "Hours"
 msgstr "Stunden"
 
-#: payment/services/offering_finance_teachers.py:222
-#: payment/services/offering_finance_teachers.py:342
+#: payment/services/offering_finance_teachers.py:241
+#: payment/services/offering_finance_teachers.py:301
 msgid "Course Totals"
 msgstr "Summe Kurse"
 
-#: payment/services/offering_finance_teachers.py:330
+#: payment/services/offering_finance_teachers.py:289
 msgid ""
 "Some courses are not marked as completed yet. Final data can not be shown."
 msgstr ""
 "Manche Kurse wurden noch nicht als abgeschlossen markiert. Eine "
 "abschliessende Auswertung kann nicht angezeigt werden."
 
-#: payment/services/offering_finance_teachers.py:421
+#: payment/services/offering_finance_teachers.py:379
 msgid "E-mail"
 msgstr "Email"
 
-#: payment/services/payment_reminders.py:58
+#: payment/services/payment_reminders.py:60
 msgid "{} of {} reminded successfully"
 msgstr "{} von {} erfolgreich erinnert"
 
@@ -2994,13 +3378,7 @@ msgstr "Credit"
 msgid "Debit"
 msgstr "Debit"
 
-#: payment/templates/finance/account/detail.html:77
-#: payment/templates/finance/offering/courses/index.html:15
-#: payment/templates/finance/offering/courses/index.html:80
-msgid "Total"
-msgstr "Total"
-
-#: payment/templates/finance/account/detail.html:88
+#: payment/templates/finance/account/detail.html:89
 msgid "Save Comments"
 msgstr "Kommentare speichern"
 
@@ -3060,7 +3438,7 @@ msgstr "Differenz"
 #: payment/templates/finance/offering/unpaid/index.html:13
 #: payment/templates/payment/counter/details.html:32
 #: payment/templates/payment/courses/confirm.html:29
-#: payment/templates/payment/subscription/index.html:68
+#: payment/templates/payment/subscription/index.html:99
 msgid "Open Amount"
 msgstr "Offener Betrag"
 
@@ -3180,8 +3558,8 @@ msgstr "Anwesenheit"
 msgid "German"
 msgstr "Deutsch"
 
-#: payment/templates/payment/courses/course.html:21 tq_website/settings.py:273
-#: tq_website/settings.py:290
+#: payment/templates/payment/courses/course.html:21 tq_website/settings.py:277
+#: tq_website/settings.py:294
 msgid "English"
 msgstr "Englisch"
 
@@ -3346,7 +3724,7 @@ msgid "Back to all lessons"
 msgstr ""
 
 #: payment/templates/payment/lesson/attendance.html:33
-#: payment/templates/payment/lesson/attendance_check.html:60
+#: payment/templates/payment/lesson/attendance_check.html:57
 #, fuzzy
 #| msgid "present"
 msgid "Present"
@@ -3383,7 +3761,7 @@ msgid "Follower"
 msgstr "geführt werden"
 
 #: payment/templates/payment/lesson/attendance.html:103
-#: payment/templates/payment/lesson/attendance_check.html:71
+#: payment/templates/payment/lesson/attendance_check.html:68
 #, fuzzy
 #| msgid "present"
 msgid "Absent"
@@ -3406,18 +3784,16 @@ msgid "Attendance check currently not open"
 msgstr ""
 
 #: payment/templates/payment/lesson/attendance_check.html:29
-msgid "You can only check attendance during the lesson (± 15 min)."
+msgid ""
+"You can check attendance from 15 minutes before until 5 hours after the "
+"lesson."
 msgstr ""
 
-#: payment/templates/payment/lesson/attendance_check.html:32
-msgid "Reload the page once the lesson starts."
-msgstr ""
-
-#: payment/templates/payment/lesson/attendance_check.html:47
+#: payment/templates/payment/lesson/attendance_check.html:44
 msgid "Excused"
 msgstr ""
 
-#: payment/templates/payment/lesson/attendance_check.html:80
+#: payment/templates/payment/lesson/attendance_check.html:77
 #, fuzzy
 #| msgid "Attendance"
 msgid "Save attendance"
@@ -3431,52 +3807,6 @@ msgstr "Zahlungsstatus"
 msgid "Voucher applied"
 msgstr "Gutschein eingelöst"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html
-msgid "We're introducing card and TWINT payments step by step, so for now they're only available for part of our offer. Thank you for your patience until the full release!"
-msgstr "Wir führen die Zahlung mit Karte und TWINT schrittweise ein, daher ist sie vorerst nur für einen Teil unseres Angebots verfügbar. Danke für deine Geduld bis zur vollständigen Einführung!"
-
-#: payment/templates/payment/subscription/snippets/payment_options.html
-msgid "Card / TWINT"
-msgstr "Karte / TWINT"
-
-#: payment/templates/payment/subscription/snippets/payment_options.html
-msgid "Card, Apple Pay, Google Pay or Samsung Pay"
-msgstr "Karte, Apple Pay, Google Pay oder Samsung Pay"
-
-#: payment/templates/payment/subscription/snippets/payment_options.html
-#, python-format
-msgid "Processing fee: CHF %(fee)s. Total charged: CHF %(total)s."
-msgstr "Bearbeitungsgebühr: CHF %(fee)s. Belasteter Gesamtbetrag: CHF %(total)s."
-
-#: payment/templates/payment/subscription/snippets/payment_options.html
-#, python-format
-msgid "Pay CHF %(total)s"
-msgstr "CHF %(total)s bezahlen"
-
-#: payment/templates/payment/subscription/index.html
-msgid "The online payment could not be started. Please try again later or use another payment method."
-msgstr "Die Online-Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart."
-
-#: payment/templates/payment/subscription/index.html
-msgid "Your payment is being processed. Please reload this page in a moment."
-msgstr "Deine Zahlung wird verarbeitet. Bitte lade diese Seite in einem Moment neu."
-
-#: payment/templates/payment/subscription/index.html
-msgid "Price reduction"
-msgstr "Preisreduktion"
-
-#: payment/templates/payment/subscription/index.html
-msgid "Refund"
-msgstr "Rückerstattung"
-
-#: payment/templates/payment/subscription/index.html
-msgid "Overpayment"
-msgstr "Überzahlung"
-
-#: payment/views/subscription_payment_view.py
-msgid "Vouchers cannot be redeemed for this subscription."
-msgstr "Für diese Anmeldung können keine Gutscheine eingelöst werden."
-
 #: payment/templates/payment/subscription/index.html:13
 msgid "The voucher has been successfully applied (see details below)."
 msgstr "Der Gutschein wurde erfolgreich eingelöst (siehe Details unten)."
@@ -3489,47 +3819,100 @@ msgstr ""
 "Der Wert des verwendeten Gutscheins war grösser als der offene "
 "Kursbetrag.Lade den Gutschein mit dem Restwert jetzt herunter."
 
-#: payment/templates/payment/subscription/index.html:20
-#: payment/templates/payment/subscription/snippets/payment_options.html:47
-#: survey/templates/survey/components/download.html:3
-#: templates/snippets/download.html:3
-msgid "Download"
-msgstr "Download"
+#: payment/templates/payment/subscription/index.html:27
+msgid ""
+"The online payment could not be started. Please try again later or use "
+"another payment method."
+msgstr ""
+"Die Online-Zahlung konnte nicht gestartet werden. Bitte versuche es später "
+"noch einmal oder wähle eine andere Zahlungsart."
 
-#: payment/templates/payment/subscription/index.html:30
+#: payment/templates/payment/subscription/index.html:32
+msgid "Your payment is being processed. Please reload this page in a moment."
+msgstr ""
+"Deine Zahlung wird verarbeitet. Bitte lade diese Seite in einem Moment neu."
+
+#: payment/templates/payment/subscription/index.html:41
 msgid "Item"
 msgstr "Posten"
 
-#: payment/templates/payment/subscription/index.html:31
+#: payment/templates/payment/subscription/index.html:42
 msgid "Info"
 msgstr "Infos"
 
-#: payment/templates/payment/subscription/index.html:32
-#: payment/templates/payment/subscription/index.html:54
+#: payment/templates/payment/subscription/index.html:43
+#: payment/templates/payment/subscription/index.html:66
 msgid "Value"
 msgstr "Wert"
 
-#: payment/templates/payment/subscription/index.html:37
+#: payment/templates/payment/subscription/index.html:48
 msgid "Dance course"
 msgstr "Tanzkurs"
 
-#: payment/templates/payment/subscription/index.html:45
+#: payment/templates/payment/subscription/index.html:56
 msgid "Participant"
 msgstr "Teilnehmer:in"
 
-#: payment/templates/payment/subscription/index.html:54
+#: payment/templates/payment/subscription/index.html:66
 msgid "Code"
 msgstr "Code"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:13
+#: payment/templates/payment/subscription/index.html:68
+msgid "Price reduction"
+msgstr "Preisreduktion"
+
+#: payment/templates/payment/subscription/index.html:77
+msgid "Refund"
+msgstr "Rückerstattung"
+
+#: payment/templates/payment/subscription/index.html:90
+msgid "Overpayment"
+msgstr "Überzahlung"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:14
 msgid "Payment options"
 msgstr "Zahlungsmöglichkeiten"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:31
+#: payment/templates/payment/subscription/snippets/payment_options.html:34
+msgid "Card / TWINT"
+msgstr "Karte / TWINT"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:41
+msgid ""
+"We're introducing card and TWINT payments step by step, so for now they're "
+"only available for part of our offer. Thank you for your patience until the "
+"full release!"
+msgstr ""
+"Wir führen die Zahlung mit Karte und TWINT schrittweise ein, daher ist sie "
+"vorerst nur für einen Teil unseres Angebots verfügbar. Danke für deine "
+"Geduld bis zur vollständigen Einführung!"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:48
+msgid "TWINT"
+msgstr ""
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:50
+#: payment/templates/payment/subscription/snippets/payment_options.html:70
+#, python-format
+msgid "Processing fee: CHF %(fee)s. Total charged: CHF %(total)s."
+msgstr ""
+"Bearbeitungsgebühr: CHF %(fee)s. Belasteter Gesamtbetrag: CHF %(total)s."
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:58
+#: payment/templates/payment/subscription/snippets/payment_options.html:78
+#, python-format
+msgid "Pay CHF %(total)s"
+msgstr "CHF %(total)s bezahlen"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:68
+msgid "Card, Apple Pay, Google Pay or Samsung Pay"
+msgstr "Karte, Apple Pay, Google Pay oder Samsung Pay"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html:92
 msgid "QR-bill"
 msgstr "QR-Rechnung"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:37
+#: payment/templates/payment/subscription/snippets/payment_options.html:98
 msgid ""
 "Please scan/open the QR-bill below with your home banking app to fill in the "
 "payment details automatically."
@@ -3537,27 +3920,27 @@ msgstr ""
 "Bitte scannen/offen die QR-Rechnung mit deiner Banking-App um die "
 "Zahlungsinfos automatisch auszufüllen."
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:50
+#: payment/templates/payment/subscription/snippets/payment_options.html:111
 msgid "Share"
 msgstr "Teilen"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:59
+#: payment/templates/payment/subscription/snippets/payment_options.html:120
 msgid "Bank transfer"
 msgstr "Überweisung"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:64
+#: payment/templates/payment/subscription/snippets/payment_options.html:125
 msgid "Bank account details"
 msgstr "Bankverbindung"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:68
+#: payment/templates/payment/subscription/snippets/payment_options.html:129
 msgid "Amount"
 msgstr "Betrag"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:95
+#: payment/templates/payment/subscription/snippets/payment_options.html:156
 msgid "Share this QR-bill"
 msgstr "Teile diese QR-Rechnung"
 
-#: payment/templates/payment/subscription/snippets/payment_options.html:96
+#: payment/templates/payment/subscription/snippets/payment_options.html:157
 msgid "Open with your home banking app to pay"
 msgstr "Öffne die PDF mit deiner Banking-App"
 
@@ -3576,11 +3959,23 @@ msgstr ""
 "Bitte verwende eine der untenstehenden Zahlungsmöglichkeiten um diesen Kurs "
 "zu bezahlen."
 
-#: payment/templates/payment/subscription/snippets/voucher_form.html:9
+#: payment/templates/payment/subscription/snippets/voucher_form.html:10
+msgid ""
+"If you have a voucher that is not listed below, enter its code manually."
+msgstr ""
+
+#: payment/templates/payment/subscription/snippets/voucher_form.html:29
+#, fuzzy
+#| msgid "Redeem Voucher"
+msgid "Redeem"
+msgstr "Gutschein einlösen"
+
+#: payment/templates/payment/subscription/snippets/voucher_form.html:42
+#: payment/templates/payment/subscription/snippets/voucher_form.html:43
 msgid "Voucher code"
 msgstr "Gutscheincode"
 
-#: payment/templates/payment/subscription/snippets/voucher_form.html:19
+#: payment/templates/payment/subscription/snippets/voucher_form.html:52
 msgid "Redeem Voucher"
 msgstr "Gutschein einlösen"
 
@@ -3588,14 +3983,18 @@ msgstr "Gutschein einlösen"
 msgid "successfully marked as paid."
 msgstr "wurde erfolgreich als bezahlt markiert."
 
-#: payment/views/course_payment_confirm.py:33
+#: payment/views/course_payment_confirm.py:40
 msgid " successfully marked as paid."
 msgstr "wurde erfolgreich als bezahlt markiert."
 
-#: payment/views/finance/offering/offering_finance_revenue.py:103
-#: payment/views/finance/offering/offering_finance_revenue.py:110
+#: payment/views/finance/offering/offering_finance_revenue.py:102
+#: payment/views/finance/offering/offering_finance_revenue.py:109
 msgid "Revenue overview"
 msgstr "Umsatzübersicht"
+
+#: payment/views/subscription_payment_view.py:39
+msgid "Vouchers cannot be redeemed for this subscription."
+msgstr "Für diese Anmeldung können keine Gutscheine eingelöst werden."
 
 #: survey/cms_toolbars.py:10 survey/templates/survey/survey.html:7
 #: survey/templates/survey/survey_done.html:6
@@ -3604,10 +4003,10 @@ msgstr "Umfrage"
 
 #: survey/cms_toolbars.py:13 survey/templates/survey/overview.html:8
 #: survey/templates/survey/overview_as_teacher.html:8
-#: templates/menu/desktop_user_menu.html:15
-#: templates/menu/desktop_user_menu.html:20
-#: templates/menu/mobile_admin_menu.html:22
-#: templates/menu/mobile_admin_menu.html:29
+#: templates/menu/desktop_user_menu.html:19
+#: templates/menu/desktop_user_menu.html:29
+#: templates/menu/mobile_admin_menu.html:26
+#: templates/menu/mobile_admin_menu.html:40
 msgid "Surveys"
 msgstr "Umfragen"
 
@@ -3799,7 +4198,7 @@ msgstr "Passwort erfolgreich geändert"
 msgid "Password not changed. Please try again"
 msgstr "Das Passwort wurde nicht geändert. Versuche es bitte nochmals"
 
-#: templates/account/change_password.html:38
+#: templates/account/change_password.html:40
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
@@ -3853,21 +4252,21 @@ msgid "Do you really want to remove the selected e-mail address?"
 msgstr "Willst du die ausgewählten E-Mail Adressen wirklich entfernen?"
 
 #: templates/account/login.html:6 templates/account/login.html:12
-#: templates/account/login.html:29 templates/account/new_login.html:6
-#: templates/account/new_login.html:8
+#: templates/account/login.html:29 templates/account/new_login.html:10
+#: templates/account/new_login.html:12
 msgid "Sign In"
 msgstr "Anmelden"
 
-#: templates/account/login.html:18 templates/account/new_login.html:38
+#: templates/account/login.html:18 templates/account/new_login.html:43
 #: templates/account/password_reset.html:26
 msgid "Email address"
 msgstr "Email Adresse"
 
-#: templates/account/login.html:22 templates/account/new_login.html:45
+#: templates/account/login.html:22 templates/account/new_login.html:53
 msgid "Password"
 msgstr "Password"
 
-#: templates/account/login.html:31
+#: templates/account/login.html:31 templates/account/new_login.html:23
 msgid "or"
 msgstr "oder"
 
@@ -3875,21 +4274,151 @@ msgstr "oder"
 msgid "create a new account"
 msgstr "erstelle ein neues Konto"
 
-#: templates/account/login.html:37 templates/account/new_login.html:51
+#: templates/account/login.html:37 templates/account/new_login.html:62
 msgid "Forgot Password?"
 msgstr "Passwort vergessen?"
 
-#: templates/account/new_login.html:17
-msgid "Sign in with Switch edu-ID"
-msgstr "Mit Switch edu-ID anmelden"
+#: templates/account/new_login.html:19
+msgid "Sign in with"
+msgstr "Anmelden mit"
 
-#: templates/account/new_login.html:25 templates/account/new_login.html:56
+#: templates/account/new_login.html:28 templates/account/new_login.html:67
 msgid "Sign in with password"
 msgstr "Mit Passwort anmelden"
 
-#: templates/account/new_login.html:65
+#: templates/account/new_login.html:75
+msgid "Don't have an account yet?"
+msgstr "Du hast noch kein Konto?"
+
+#: templates/account/new_login.html:76
+msgid "Create a new account with"
+msgstr "Neues Konto erstellen mit"
+
+#: templates/account/new_login.html:79
 msgid "Create a new account (manually)"
 msgstr "Erstelle ein neues Konto (manuell)"
+
+#: templates/account/oidc_result.html:9 templates/account/oidc_result.html:10
+msgid "Switch edu-ID"
+msgstr "Switch edu-ID"
+
+#: templates/account/oidc_result.html:20
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+#: templates/account/oidc_result.html:29
+msgid "No account found for this Switch edu-ID"
+msgstr "Kein Konto für diese Switch edu-ID gefunden"
+
+#: templates/account/oidc_result.html:32
+msgid ""
+"None of our accounts is linked to this Switch edu-ID or uses one of its "
+"email addresses."
+msgstr ""
+"Keines unserer Konten ist mit dieser Switch edu-ID verbunden oder verwendet "
+"eine ihrer E-Mail-Adressen."
+
+#: templates/account/oidc_result.html:36
+msgid ""
+"If you already have an account (for example under another email address), "
+"sign in with your password. You will then be sent back to Switch edu-ID to "
+"link it to your account."
+msgstr ""
+"Wenn du bereits ein Konto hast (zum Beispiel unter einer anderen E-Mail-"
+"Adresse), melde dich mit deinem Passwort an. Danach wirst du zu Switch edu-"
+"ID weitergeleitet, um sie mit deinem Konto zu verbinden."
+
+#: templates/account/oidc_result.html:39
+msgid "If you don't have an account yet, create a new one using Switch edu-ID."
+msgstr "Wenn du noch kein Konto hast, erstelle ein neues mit Switch edu-ID."
+
+#: templates/account/oidc_result.html:45
+msgid "Sign in to my existing account"
+msgstr "Mit meinem bestehenden Konto anmelden"
+
+#: templates/account/oidc_result.html:48
+msgid "Create a new account using Switch edu-ID"
+msgstr "Neues Konto mit Switch edu-ID erstellen"
+
+#: templates/account/oidc_result.html:56
+msgid "Switch edu-ID is linked to another account"
+msgstr "Switch edu-ID ist mit einem anderen Konto verbunden"
+
+#: templates/account/oidc_result.html:59
+#, python-format
+msgid ""
+"This Switch edu-ID is already linked to the account %(account)s. Do you want "
+"to sign out and sign in to that account instead?"
+msgstr ""
+"Diese Switch edu-ID ist bereits mit dem Konto %(account)s verbunden. "
+"Möchtest du dich abmelden und stattdessen mit diesem Konto anmelden?"
+
+#: templates/account/oidc_result.html:67
+msgid "Sign in to the other account"
+msgstr "Mit dem anderen Konto anmelden"
+
+#: templates/account/oidc_result.html:70
+msgid "Stay signed in"
+msgstr "Angemeldet bleiben"
+
+#: templates/account/oidc_result.html:78
+msgid "Signed in to a different account"
+msgstr "Mit einem anderen Konto angemeldet"
+
+#: templates/account/oidc_result.html:81
+msgid ""
+"This Switch edu-ID is already linked to a different account. You have been "
+"signed out of your previous session and signed in as that user."
+msgstr ""
+"Diese Switch edu-ID ist bereits mit einem anderen Konto verbunden. Du "
+"wurdest von deiner bisherigen Sitzung abgemeldet und mit diesem Konto "
+"angemeldet."
+
+#: templates/account/oidc_result.html:89
+msgid "Account linked successfully"
+msgstr "Konto erfolgreich verbunden"
+
+#: templates/account/oidc_result.html:91
+msgid "Your account is now connected to Switch edu-ID."
+msgstr "Dein Konto ist jetzt mit Switch edu-ID verbunden."
+
+#: templates/account/oidc_result.html:96
+#, python-format
+msgid "Student status verified and valid until %(date)s."
+msgstr "Studierendenstatus bestätigt und gültig bis %(date)s."
+
+#: templates/account/oidc_result.html:101
+msgid ""
+"No active student affiliation was found, so your student status could not be "
+"verified."
+msgstr ""
+"Es wurde keine aktive Zugehörigkeit als Studierende:r gefunden, daher konnte "
+"dein Studierendenstatus nicht bestätigt werden."
+
+#: templates/account/oidc_result.html:111
+msgid "Student status renewed"
+msgstr "Studierendenstatus erneuert"
+
+#: templates/account/oidc_result.html:114
+#, python-format
+msgid "Your student status has been verified and is valid until %(date)s."
+msgstr "Dein Studierendenstatus wurde bestätigt und ist gültig bis %(date)s."
+
+#: templates/account/oidc_result.html:123
+msgid "No student affiliation found"
+msgstr "Keine Zugehörigkeit als Studierende:r gefunden"
+
+#: templates/account/oidc_result.html:126
+msgid ""
+"Your Switch edu-ID account does not currently carry an active student "
+"affiliation. Your student status could not be renewed."
+msgstr ""
+"Dein Switch edu-ID Konto hat zurzeit keine aktive Zugehörigkeit als "
+"Studierende:r. Dein Studierendenstatus konnte nicht erneuert werden."
+
+#: templates/account/oidc_result.html:135
+msgid "Continue"
+msgstr "Weiter"
 
 #: templates/account/password_reset.html:6
 #: templates/account/password_reset.html:11
@@ -3940,11 +4469,11 @@ msgstr ""
 msgid "Signup"
 msgstr "Registrieren"
 
-#: templates/account/signup.html:11
+#: templates/account/signup.html:11 templates/newsletter/newsletter.html:36
 msgid "Already have an account?"
 msgstr "Du hast schon ein Konto?"
 
-#: templates/account/signup.html:11 templates/footer.html:82
+#: templates/account/signup.html:11 templates/footer.html:86
 msgid "Login"
 msgstr "Anmelden"
 
@@ -3973,18 +4502,24 @@ msgid "Follow us"
 msgstr "Folge uns"
 
 #: templates/footer.html:38
+#, fuzzy
+#| msgid "Subscribe to newsletter"
+msgid "Subscribe to our newsletter"
+msgstr "Newsletter abonnieren"
+
+#: templates/footer.html:42
 msgid "Please send website feedback to"
 msgstr "Feedback zum Webauftritt bitte an"
 
-#: templates/footer.html:44
+#: templates/footer.html:48
 msgid "Built with"
 msgstr "Erstellt mit"
 
-#: templates/footer.html:55
+#: templates/footer.html:59
 msgid "We are part of"
 msgstr "Wir gehören zu"
 
-#: templates/footer.html:80 templates/menu/desktop_user_menu.html:51
+#: templates/footer.html:84 templates/menu/desktop_user_menu.html:60
 #: templates/menu/mobile_user_menu.html:17
 msgid "Logout"
 msgstr "Abmelden"
@@ -4027,23 +4562,30 @@ msgstr "Zu Sprache wechseln:"
 msgid "Course statistics"
 msgstr "Kursstatistiken"
 
-#: templates/menu/desktop_user_menu.html:25
-#: templates/menu/mobile_admin_menu.html:36
+#: templates/menu/desktop_user_menu.html:23
+#: templates/menu/mobile_admin_menu.html:33
+#, fuzzy
+#| msgid "Add to calendar"
+msgid "Room calendar"
+msgstr "Zum Kalender hinzufügen"
+
+#: templates/menu/desktop_user_menu.html:34
+#: templates/menu/mobile_admin_menu.html:47
 msgid "Courses as teacher"
 msgstr "Kurse als Lehrer:in"
 
-#: templates/menu/desktop_user_menu.html:30
-#: templates/menu/mobile_admin_menu.html:43
+#: templates/menu/desktop_user_menu.html:39
+#: templates/menu/mobile_admin_menu.html:54
 msgid "Counter payment"
 msgstr "Schalterzahlung"
 
-#: templates/menu/desktop_user_menu.html:35
-#: templates/menu/mobile_admin_menu.html:50
+#: templates/menu/desktop_user_menu.html:44
+#: templates/menu/mobile_admin_menu.html:61
 msgid "Offering finance"
 msgstr "Angebotsfinanzen"
 
-#: templates/menu/desktop_user_menu.html:38
-#: templates/menu/mobile_admin_menu.html:55
+#: templates/menu/desktop_user_menu.html:47
+#: templates/menu/mobile_admin_menu.html:66
 msgid "Account finance"
 msgstr "Finanzen"
 
@@ -4054,6 +4596,58 @@ msgstr "Seiten"
 #: templates/menu/mobile_menu.html:20
 msgid "Internal"
 msgstr "Internes"
+
+#: templates/newsletter/newsletter.html:13
+msgid "Stay up to date with Tanzquotient's courses, events, and news."
+msgstr ""
+
+#: templates/newsletter/newsletter.html:16
+msgid ""
+"We send out our newsletter a few times per semester — covering upcoming "
+"courses, social events, and other important announcements."
+msgstr ""
+
+#: templates/newsletter/newsletter.html:21
+#, fuzzy
+#| msgid "Subscribe to newsletter"
+msgid "You are already subscribed to our newsletter."
+msgstr "Newsletter abonnieren"
+
+#: templates/newsletter/newsletter.html:21
+#, fuzzy
+#| msgid "Bank account"
+msgid "Manage your account"
+msgstr "Kontonummer"
+
+#: templates/newsletter/newsletter.html:23
+msgid ""
+"You already have an account. You can manage your newsletter subscription in "
+"your profile."
+msgstr ""
+
+#: templates/newsletter/newsletter.html:25
+#, fuzzy
+#| msgid "Back to profile"
+msgid "Go to profile"
+msgstr "Zurück zum Profil"
+
+#: templates/newsletter/newsletter.html:31
+msgid ""
+"To subscribe, you need a free TQ account. Creating one takes less than a "
+"minute."
+msgstr ""
+
+#: templates/newsletter/newsletter.html:33
+#, fuzzy
+#| msgid "create a new account"
+msgid "Create a free account"
+msgstr "erstelle ein neues Konto"
+
+#: templates/newsletter/newsletter.html:37
+#, fuzzy
+#| msgid "Sign In"
+msgid "Sign in"
+msgstr "Anmelden"
 
 #: templates/photologue/gallery_archive.html:4
 #: templates/photologue/gallery_archive.html:10
@@ -4084,6 +4678,35 @@ msgstr "Fotos"
 msgid "Map"
 msgstr "Karte"
 
+#: templates/snippets/table.html:5
+msgid "Filter…"
+msgstr "Filtern…"
+
+#: templates/snippets/table.html:5
+msgid "min"
+msgstr "min"
+
+#: templates/snippets/table.html:6
+msgid "max"
+msgstr "max"
+
+#: templates/snippets/table.html:7
+msgid "to"
+msgstr "bis"
+
+#: templates/snippets/table.html:7
+msgid "Filter"
+msgstr "Filter"
+
+#: templates/snippets/table.html:8
+msgid "Clear filter"
+msgstr "Filter zurücksetzen"
+
+#: templates/snippets/table.html:44
+msgid "The last row shows the totals of all rows, not only the filtered ones."
+msgstr ""
+"Die letzte Zeile zeigt die Summen aller Zeilen, nicht nur der gefilterten."
+
 #: tq_website/cms_toolbars.py:10
 msgid "Organisation"
 msgstr "Organisation"
@@ -4096,29 +4719,120 @@ msgstr "Vorstandsposten"
 msgid "FAQ - Question groups"
 msgstr "FAQ - Question groups"
 
-#: tq_website/settings.py:272 tq_website/settings.py:280
+#: tq_website/settings.py:276 tq_website/settings.py:284
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: tq_website/settings.py:312
+#: tq_website/settings.py:316
 msgid "Main content"
 msgstr "Hauptinhalt"
 
-#: tq_website/settings.py:316
+#: tq_website/settings.py:320
 msgid "Side content"
 msgstr "Seiteninhalt"
 
-#: tq_website/settings.py:320
+#: tq_website/settings.py:324
 msgid "Title"
 msgstr "Titel"
 
-#: tq_website/views.py:76
+#: tq_website/views/oidc.py:79
+msgid "This Switch edu-ID request is invalid."
+msgstr "Diese Switch edu-ID Anfrage ist ungültig."
+
+#: tq_website/views/oidc.py:81
+msgid ""
+"Your Switch edu-ID sign-in has expired or was already completed. Please try "
+"again."
+msgstr ""
+"Deine Anmeldung mit Switch edu-ID ist abgelaufen oder wurde bereits "
+"abgeschlossen. Bitte versuche es erneut."
+
+#: tq_website/views/oidc.py:84
+msgid ""
+"Something went wrong while communicating with Switch edu-ID. Please try "
+"again later."
+msgstr ""
+"Bei der Verbindung mit Switch edu-ID ist etwas schiefgelaufen. Bitte "
+"versuche es später erneut."
+
+#: tq_website/views/oidc.py:88
+msgid ""
+"Switch edu-ID did not provide all the information we need. Please try again "
+"later."
+msgstr ""
+"Switch edu-ID hat nicht alle benötigten Angaben übermittelt. Bitte versuche "
+"es später erneut."
+
+#: tq_website/views/oidc.py:91
+msgid ""
+"You are signed in to a different account than the one that started this "
+"request. Please try again."
+msgstr ""
+"Du bist mit einem anderen Konto angemeldet als dem, das diese Anfrage "
+"gestartet hat. Bitte versuche es erneut."
+
+#: tq_website/views/oidc.py:95
+msgid ""
+"This Switch edu-ID is not the one linked to your account. Please sign in to "
+"Switch edu-ID with the account you linked."
+msgstr ""
+"Diese Switch edu-ID ist nicht die mit deinem Konto verbundene. Bitte melde "
+"dich bei Switch edu-ID mit dem verbundenen Konto an."
+
+#: tq_website/views/oidc.py:99
+msgid "This account is inactive."
+msgstr "Dieses Konto ist inaktiv."
+
+#: tq_website/views/oidc.py:101
+msgid ""
+"An account with your email address already exists. Please sign in with your "
+"password (or reset it) and connect Switch edu-ID from your profile."
+msgstr ""
+"Es gibt bereits ein Konto mit deiner E-Mail-Adresse. Bitte melde dich mit "
+"deinem Passwort an (oder setze es zurück) und verbinde Switch edu-ID in "
+"deinem Profil."
+
+#: tq_website/views/oidc.py:105
+#, python-format
+msgid ""
+"These email addresses of your Switch edu-ID belong to another account: "
+"%(emails)s. Each person can only have one account, so please remove them "
+"from the other account first, or contact us."
+msgstr ""
+"Diese E-Mail-Adressen deiner Switch edu-ID gehören zu einem anderen Konto: "
+"%(emails)s. Jede Person kann nur ein Konto haben. Bitte entferne sie zuerst "
+"aus dem anderen Konto oder kontaktiere uns."
+
+#: tq_website/views/oidc.py:325
 msgid "Switch edu-ID is already linked to your account."
 msgstr "Die Switch edu-ID ist bereits mit deinem Konto verbunden."
 
-#: utils/iban_validator.py:27
+#: tq_website/views/oidc.py:366
+msgid "Switch edu-ID authentication was cancelled or failed."
+msgstr ""
+"Die Anmeldung mit Switch edu-ID wurde abgebrochen oder ist fehlgeschlagen."
+
+#: tq_website/views/oidc.py:457
+msgid ""
+"You already have an account with this Switch edu-ID or email address, so you "
+"have been signed in to it instead of creating a new one."
+msgstr ""
+"Du hast bereits ein Konto mit dieser Switch edu-ID oder E-Mail-Adresse. "
+"Statt ein neues zu erstellen, wurdest du damit angemeldet."
+
+#: url_shortener/apps.py:7
+msgid "URL shortener"
+msgstr ""
+
+#: utils/iban_validator.py:28
 msgid "The IBAN is invalid."
 msgstr "Die IBAN is inkorrekt."
+
+#~ msgid "{} of {} welcomed successfully"
+#~ msgstr "{} von {} erfolgreich begrüsst"
+
+#~ msgid "{} of {} teachers reset successfully"
+#~ msgstr "{} von {} Lehrern erfolgreich zurückgesetzt"
 
 #~ msgid ""
 #~ "Deine Nummer wird nur für interne Zwecke verwendet und den Lehrern für "

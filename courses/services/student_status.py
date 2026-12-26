@@ -8,19 +8,17 @@ from django.utils.translation import override
 from post_office.models import EmailTemplate
 
 from courses.models import UserProfile
+from courses.models.user_profile import EDU_ID_RENEWAL_WINDOW
 from email_system.services import send_all_emails
 
 log = logging.getLogger("tq")
 
-STUDENT_STATUS_EXPIRY_NOTICE_DAYS = 30
-
 
 def send_student_status_expiring_emails() -> None:
-    """Remind users whose student status expires in 30 days to renew it."""
+    """Remind users whose student status can now be renewed to renew it."""
     _send_student_status_emails(
         template_name="student_status_expiring",
-        student_validity=timezone.localdate()
-        + timedelta(days=STUDENT_STATUS_EXPIRY_NOTICE_DAYS),
+        student_validity=timezone.localdate() + EDU_ID_RENEWAL_WINDOW,
     )
 
 
@@ -36,7 +34,7 @@ def _send_student_status_emails(template_name: str, student_validity: date) -> N
     try:
         email_template = EmailTemplate.objects.get(name=template_name)
     except EmailTemplate.DoesNotExist:
-        log.error(f"EmailTemplate '{template_name}' not found; aborting send")
+        log.error("EmailTemplate '%s' not found; aborting send", template_name)
         return
 
     # Only the Switch edu-ID student status uses student_validity, and it can only be
@@ -45,7 +43,7 @@ def _send_student_status_emails(template_name: str, student_validity: date) -> N
         student_validity=student_validity,
         switch_data__isnull=False,
         user__is_active=True,
-        # TODO: remove together with the is_staff conditional in UserProfile.is_student
+        # Same condition as UserProfile.uses_edu_id_student_status (staff pilot).
         user__is_staff=True,
     ).select_related("user")
 
@@ -70,6 +68,6 @@ def _send_student_status_emails(template_name: str, student_validity: date) -> N
         if profile.user.email
     ]
 
-    log.info(f"Sending {len(emails)} '{template_name}' emails")
+    log.info("Sending %d '%s' emails", len(emails), template_name)
     if emails:
         send_all_emails(emails)

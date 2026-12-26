@@ -8,8 +8,8 @@ from functools import wraps
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.views import redirect_to_login
-from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.models import User
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.syndication.views import add_domain
@@ -740,18 +740,22 @@ class ProfileView(FormView):
 
 @login_required
 def change_password(request: HttpRequest) -> HttpResponse:
+    # Accounts created with Switch edu-ID have no password to confirm.
+    form_class = (
+        PasswordChangeForm if request.user.has_usable_password() else SetPasswordForm
+    )
     success = True
     initial = True
     if request.method == "POST":
         initial = False
-        form = PasswordChangeForm(request.user, request.POST)
+        form = form_class(request.user, request.POST)
         if form.is_valid():
             user = form.save()
             update_session_auth_hash(request, user)  # Important!
         else:
             success = False
     else:
-        form = PasswordChangeForm(request.user)
+        form = form_class(request.user)
 
     return render(
         request,

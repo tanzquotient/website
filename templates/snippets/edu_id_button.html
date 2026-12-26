@@ -1,0 +1,9 @@
+{% load static %}
+{% comment %}
+    A button with the Switch edu-ID logo after its label.
+    Parameters: url, label, size ("lg", "sm" or none), classes (extra CSS classes).
+{% endcomment %}
+<a href="{{ url }}" class="btn {% if size %}btn-{{ size }}{% endif %} bg-white text-dark border shadow-sm d-inline-flex align-items-center gap-2 {{ classes }}">
+    {{ label }}
+    <img src="{% static "elements/eduid_logo.svg" %}" alt="Switch edu-ID" height="{% if size == "lg" %}22{% elif size == "sm" %}15{% else %}20{% endif %}">
+</a>

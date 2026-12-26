@@ -26,9 +26,6 @@ from .skill_dance_level import SkillDanceLevel
 from .style import Style
 from .subscribe import Subscribe
 from .switch_data import SwitchData
-from .switch_data_affiliation import SwitchDataAffiliation
-from .switch_data_affiliation_email import SwitchDataAffiliationEmail
-from .switch_data_associated_email import SwitchDataAssociatedEmail
 from .teach import Teach
 from .teacher_welcome import TeacherWelcome
 from .user_profile import UserProfile

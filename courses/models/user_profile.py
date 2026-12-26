@@ -51,6 +51,12 @@ def upload_path(_, filename) -> str:
     return f"profile_pictures/{uuid.uuid4()}.{extension}"
 
 
+# A student status verified with Switch edu-ID is valid this long, and can be
+# renewed (with a reminder email) during the last EDU_ID_RENEWAL_WINDOW of it.
+EDU_ID_STUDENT_VALIDITY = timedelta(days=180)
+EDU_ID_RENEWAL_WINDOW = timedelta(days=30)
+
+
 class UserProfile(Model):
     user = OneToOneField(
         User, primary_key=True, related_name="profile", on_delete=CASCADE
@@ -190,13 +196,11 @@ class UserProfile(Model):
         return bool(self.user.teaching_courses.all())
 
     def is_student(self) -> bool:
-        if self.user.is_staff:
-            return (
-                self.student_validity
-                and self.student_validity >= timezone.localtime().date()
+        if self.uses_edu_id_student_status():
+            return bool(
+                self.student_validity and self.student_validity >= timezone.localdate()
             )
-        else:
-            return self.student_status in StudentStatus.STUDENTS and self.legi
+        return bool(self.student_status in StudentStatus.STUDENTS and self.legi)
 
     def is_board_member(self) -> bool:
         return self.user.functions.count() > 0
@@ -399,14 +403,27 @@ class UserProfile(Model):
     # Switch edu-ID #
     #################
 
-    def has_switch(self) -> bool:
+    def uses_edu_id_student_status(self) -> bool:
+        """Whether the student status comes from Switch edu-ID instead of the legi.
+
+        TODO: the edu-ID student status is a staff-only pilot. To roll it out,
+        return True here and drop the is_staff filter in
+        courses.services.student_status.
+        """
+        return self.user.is_staff
+
+    def has_edu_id(self) -> bool:
         return hasattr(self, "switch_data")
+
+    def renew_student_validity(self) -> None:
+        self.student_validity = timezone.localdate() + EDU_ID_STUDENT_VALIDITY
+        self.save(update_fields=["student_validity"])
 
     def student_validity_expiring_soon(self) -> bool:
         if not self.student_validity:
             return False
-        today = timezone.localtime().date()
-        return today <= self.student_validity <= today + timedelta(days=30)
+        today = timezone.localdate()
+        return today <= self.student_validity <= today + EDU_ID_RENEWAL_WINDOW
 
     def get_first_name_and_initials_last_name(self) -> str:
         first = self.user.first_name

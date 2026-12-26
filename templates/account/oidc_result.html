@@ -1,6 +1,11 @@
 {% extends "account/base.html" %}
 {% load i18n %}
 
+{% comment %}
+    Result of a Switch edu-ID flow (tq_website/views/oidc.py), one of:
+    error, no_account, confirm_change_account, account_changed, linked, renewed.
+{% endcomment %}
+
 {% block head_title %}{% trans "Switch edu-ID" %}{% endblock %}
 {% block lead_title %}{% trans "Switch edu-ID" %}{% endblock %}
 
@@ -8,7 +13,7 @@
 <div class="row justify-content-center">
     <div class="col-md-8 col-lg-6">
 
-        {% if mode == "error" %}
+        {% if result == "error" %}
             <div class="alert alert-danger">
                 <h4 class="alert-heading">
                     <i class="bi bi-x-circle-fill"></i>
@@ -17,7 +22,34 @@
                 <p class="mb-0">{{ error_message }}</p>
             </div>
 
-        {% elif mode == "confirm_switch" %}
+        {% elif result == "no_account" %}
+            <div class="alert alert-info">
+                <h4 class="alert-heading">
+                    <i class="bi bi-info-circle-fill"></i>
+                    {% trans "No account found for this Switch edu-ID" %}
+                </h4>
+                <p>
+                    {% trans "None of our accounts is linked to this Switch edu-ID or uses one of its email addresses." %}
+                </p>
+                <ul class="mb-0">
+                    <li>
+                        {% trans "If you already have an account (for example under another email address), sign in with your password. You will then be sent back to Switch edu-ID to link it to your account." %}
+                    </li>
+                    <li>
+                        {% trans "If you don't have an account yet, create a new one using Switch edu-ID." %}
+                    </li>
+                </ul>
+            </div>
+            <div class="text-center mt-3">
+                <a href="{{ login_url }}" class="btn btn-secondary mb-2">
+                    {% trans "Sign in to my existing account" %}
+                </a>
+                <a href="{{ signup_url }}" class="btn btn-primary mb-2">
+                    {% trans "Create a new account using Switch edu-ID" %}
+                </a>
+            </div>
+
+        {% elif result == "confirm_change_account" %}
             <div class="alert alert-warning">
                 <h4 class="alert-heading">
                     <i class="bi bi-exclamation-triangle-fill"></i>
@@ -29,8 +61,17 @@
                     {% endblocktrans %}
                 </p>
             </div>
+            <form method="post" action="{% url "oidc_change_account" %}" class="text-center mt-3">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning">
+                    {% trans "Sign in to the other account" %}
+                </button>
+                <a href="{% url "profile" %}" class="btn btn-secondary">
+                    {% trans "Stay signed in" %}
+                </a>
+            </form>
 
-        {% elif mode == "already_linked" %}
+        {% elif result == "account_changed" %}
             <div class="alert alert-info">
                 <h4 class="alert-heading">
                     <i class="bi bi-info-circle-fill"></i>
@@ -41,31 +82,28 @@
                 </p>
             </div>
 
-        {% elif mode == "link" %}
+        {% elif result == "linked" %}
             <div class="alert alert-success">
                 <h4 class="alert-heading">
                     <i class="bi bi-check-circle-fill"></i>
                     {% trans "Account linked successfully" %}
                 </h4>
                 <p class="mb-0">{% trans "Your account is now connected to Switch edu-ID." %}</p>
-                {% if is_student %}
-                    <hr>
-                    <p class="mb-0">
+                <hr>
+                <p class="mb-0">
+                    {% if is_student %}
                         <i class="bi bi-mortarboard-fill"></i>
-                        {% blocktrans with date=student_validity %}
+                        {% blocktrans trimmed with date=student_validity %}
                             Student status verified and valid until {{ date }}.
                         {% endblocktrans %}
-                    </p>
-                {% else %}
-                    <hr>
-                    <p class="mb-0">
+                    {% else %}
                         <i class="bi bi-info-circle"></i>
                         {% trans "No active student affiliation was found, so your student status could not be verified." %}
-                    </p>
-                {% endif %}
+                    {% endif %}
+                </p>
             </div>
 
-        {% elif mode == "renew" %}
+        {% elif result == "renewed" %}
             {% if is_student %}
                 <div class="alert alert-success">
                     <h4 class="alert-heading">
@@ -73,7 +111,7 @@
                         {% trans "Student status renewed" %}
                     </h4>
                     <p class="mb-0">
-                        {% blocktrans with date=student_validity %}
+                        {% blocktrans trimmed with date=student_validity %}
                             Your student status has been verified and is valid until {{ date }}.
                         {% endblocktrans %}
                     </p>
@@ -91,19 +129,9 @@
             {% endif %}
         {% endif %}
 
-        {% if mode == "confirm_switch" %}
-            <form method="post" action="{% url "oidc_switch_account" %}" class="text-center mt-3">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-warning">
-                    {% trans "Sign in to the other account" %}
-                </button>
-                <a href="{{ redirect_url }}" class="btn btn-secondary">
-                    {% trans "Stay signed in" %}
-                </a>
-            </form>
-        {% else %}
+        {% if continue_url %}
             <div class="text-center mt-3">
-                <a href="{{ redirect_url }}" class="btn btn-primary">
+                <a href="{{ continue_url }}" class="btn btn-primary">
                     {% trans "Continue" %}
                     <i class="bi bi-arrow-right-circle-fill"></i>
                 </a>
