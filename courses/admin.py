@@ -5,7 +5,7 @@ from decimal import Decimal
 from django import forms
 from django.contrib.admin import ModelAdmin
 from django.contrib.admin.views.main import ChangeList
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 from django.utils import timezone
 from django.utils.html import format_html_join, mark_safe
 from django_countries.fields import CountryField
@@ -422,7 +422,16 @@ class CourseAdmin(TranslatableAdmin):
             .get_queryset(request)
             .select_related("type", "room", "offering", "offering__period", "period")
             .prefetch_related(
-                "teaching__teacher__profile",
+                Prefetch(
+                    "teaching",
+                    queryset=Teach.objects.select_related("teacher__profile").annotate(
+                        has_sent_welcome=Exists(
+                            TeacherWelcome.objects.filter(
+                                teach=OuterRef("pk"), mail__status=STATUS.sent
+                            )
+                        )
+                    ),
+                ),
                 "type__translations",
                 "translations",
                 "regular_lessons__exceptions",
@@ -434,6 +443,14 @@ class CourseAdmin(TranslatableAdmin):
                 "survey_instances",
             )
         )
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # their labels are translated, which is one query per option otherwise
+        if db_field.name in ("type", "partner"):
+            kwargs["queryset"] = (
+                db_field.related_model._default_manager.prefetch_related("translations")
+            )
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
     @staticmethod
     @admin.display(description="Lessons")
@@ -467,7 +484,9 @@ class CourseAdmin(TranslatableAdmin):
     @staticmethod
     @admin.display(description="T", boolean=True)
     def are_teachers_welcomed(course: Course) -> bool:
-        return course.get_teachers_welcomed()
+        # annotated in get_queryset, Teach.welcomed would query once per teacher
+        teaches = course.teaching.all()
+        return bool(teaches) and all(t.has_sent_welcome for t in teaches)
 
     @staticmethod
     @admin.display(description="Price")
