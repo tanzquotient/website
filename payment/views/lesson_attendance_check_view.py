@@ -20,6 +20,10 @@ from courses.models import (
 from courses.utils import attendances_by_state
 from payment.views.teachers_of_course_only import TeacherOfCourseOnly
 
+# Keep in sync with the message in payment/lesson/attendance_check.html
+CHECK_OPENS_BEFORE_START = timedelta(minutes=15)
+CHECK_CLOSES_AFTER_END = timedelta(hours=5)
+
 
 @dataclass(kw_only=True, frozen=True)
 class CheckItem:
@@ -80,12 +84,14 @@ class LessonAttendanceCheckView(TemplateView, TeacherOfCourseOnly):
     @staticmethod
     def check_period_open(lesson: LessonOccurrence) -> bool:
         now = datetime.now(tz=ZoneInfo("Europe/Zurich"))
-        if now + timedelta(minutes=15) < lesson.start:
+        if now + CHECK_OPENS_BEFORE_START < lesson.start:
             return False  # Too early
-        return now - timedelta(minutes=30) <= lesson.end
+        return now - CHECK_CLOSES_AFTER_END <= lesson.end
 
     def post(self, request: HttpRequest, *args, **kwargs) -> HttpResponse:
         lesson = get_object_or_404(LessonOccurrence, pk=kwargs.get("lesson"))
+        if not self.check_period_open(lesson):
+            return HttpResponseRedirect(request.path)
 
         # Parse post content, format is {user_id: "present"/"absent"}
         presence: dict[int, bool] = {}

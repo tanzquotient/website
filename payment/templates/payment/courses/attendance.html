@@ -23,7 +23,7 @@
                 </div>
                 <div>
                     {% include "payment/courses/snippets/attendance_stats.html" %}
-                    {% if lesson.end.date == now.date %}
+                    {% if lesson.end.date == now.date or lesson.id in check_open_lesson_ids %}
                         <div class="mt-2">
                             <a class="btn btn-sm btn-success"
                                href="{% url "payment:lesson_attendance_check" lesson.id %}">

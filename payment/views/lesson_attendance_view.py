@@ -1,6 +1,4 @@
-from datetime import datetime, timedelta
 from typing import Any
-from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404
@@ -14,6 +12,7 @@ from courses.models import (
     SubscribeState,
 )
 from courses.utils import attendances_by_state
+from payment.views.lesson_attendance_check_view import LessonAttendanceCheckView
 from payment.views.teachers_of_course_only import TeacherOfCourseOnly
 
 
@@ -63,10 +62,8 @@ class LessonAttendanceView(TemplateView, TeacherOfCourseOnly):
             for attendance in attendances
             if attendance.state == AttendanceState.REPLACEMENT
         ]
-        now = datetime.now(tz=ZoneInfo("Europe/Zurich"))
-        context["show_check_button"] = (
-            now + timedelta(minutes=15) >= lesson.start
-            and now - timedelta(hours=5) <= lesson.end
+        context["show_check_button"] = LessonAttendanceCheckView.check_period_open(
+            lesson
         )
         return context
 
