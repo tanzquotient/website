@@ -8,6 +8,7 @@ from django.contrib.auth.models import Group, Permission, User
 from django.contrib.auth.signals import user_logged_in
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django_celery_results.models import GroupResult, TaskResult
 
 from courses.models import UserProfile
 from groups.admin.tq_user_admin import EmailAddressInline
@@ -131,7 +132,7 @@ class UserAdminTests(AdminTestCase):
         self.assertEqual(set(self.other.groups.all()), {joined, manual})
 
     def test_unused_admins_are_removed(self):
-        for model in [EmailAddress, PageUser, PageUserGroup]:
+        for model in [EmailAddress, PageUser, PageUserGroup, TaskResult, GroupResult]:
             self.assertFalse(admin.site.is_registered(model), model)
 
 

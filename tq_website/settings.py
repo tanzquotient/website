@@ -351,6 +351,8 @@ CMS_PLACEHOLDER_CONF = {
 # Celery
 CELERY_ACCEPT_CONTENT = ["json", "yaml"]
 CELERY_RESULT_BACKEND = "django-db"
+# nothing reads them, failures are reported to Sentry
+CELERY_TASK_IGNORE_RESULT = True
 BROKER_URL = environ["TQ_REDIS_BROKER_URL"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"

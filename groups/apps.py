@@ -11,6 +11,7 @@ class GroupsConfig(AppConfig):
         from allauth.account.models import EmailAddress
         from cms.models import PageUser, PageUserGroup
         from django.contrib import admin
+        from django_celery_results.models import GroupResult, TaskResult
 
         from groups.admin.cms_permissions import restrict_page_permissions_to_groups
 
@@ -19,6 +20,10 @@ class GroupsConfig(AppConfig):
         # second, unused way to edit users and groups
         admin.site.unregister(PageUser)
         admin.site.unregister(PageUserGroup)
+
+        # failed tasks are reported to Sentry
+        admin.site.unregister(TaskResult)
+        admin.site.unregister(GroupResult)
 
         # only edited through the inline on the user page
         admin.site.unregister(EmailAddress)
