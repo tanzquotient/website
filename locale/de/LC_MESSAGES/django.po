@@ -4257,16 +4257,17 @@ msgstr "Willst du die ausgewählten E-Mail Adressen wirklich entfernen?"
 msgid "Sign In"
 msgstr "Anmelden"
 
-#: templates/account/login.html:18 templates/account/new_login.html:43
+#: templates/account/login.html:18 templates/account/new_login.html:55
 #: templates/account/password_reset.html:26
 msgid "Email address"
 msgstr "Email Adresse"
 
-#: templates/account/login.html:22 templates/account/new_login.html:53
+#: templates/account/login.html:22 templates/account/new_login.html:29
+#: templates/account/new_login.html:65
 msgid "Password"
-msgstr "Password"
+msgstr "Passwort"
 
-#: templates/account/login.html:31 templates/account/new_login.html:23
+#: templates/account/login.html:31
 msgid "or"
 msgstr "oder"
 
@@ -4274,27 +4275,27 @@ msgstr "oder"
 msgid "create a new account"
 msgstr "erstelle ein neues Konto"
 
-#: templates/account/login.html:37 templates/account/new_login.html:62
+#: templates/account/login.html:37 templates/account/new_login.html:74
 msgid "Forgot Password?"
 msgstr "Passwort vergessen?"
 
-#: templates/account/new_login.html:19
+#: templates/account/new_login.html:37
 msgid "Sign in with"
 msgstr "Anmelden mit"
 
-#: templates/account/new_login.html:28 templates/account/new_login.html:67
-msgid "Sign in with password"
-msgstr "Mit Passwort anmelden"
-
-#: templates/account/new_login.html:75
+#: templates/account/new_login.html:39 templates/account/new_login.html:84
 msgid "Don't have an account yet?"
 msgstr "Du hast noch kein Konto?"
 
-#: templates/account/new_login.html:76
-msgid "Create a new account with"
-msgstr "Neues Konto erstellen mit"
+#: templates/account/new_login.html:40 templates/account/oidc_result.html:48
+msgid "Create a new account using Switch edu-ID"
+msgstr "Neues Konto mit Switch edu-ID erstellen"
 
 #: templates/account/new_login.html:79
+msgid "Sign in with password"
+msgstr "Mit Passwort anmelden"
+
+#: templates/account/new_login.html:85
 msgid "Create a new account (manually)"
 msgstr "Erstelle ein neues Konto (manuell)"
 
@@ -4335,10 +4336,6 @@ msgstr "Wenn du noch kein Konto hast, erstelle ein neues mit Switch edu-ID."
 #: templates/account/oidc_result.html:45
 msgid "Sign in to my existing account"
 msgstr "Mit meinem bestehenden Konto anmelden"
-
-#: templates/account/oidc_result.html:48
-msgid "Create a new account using Switch edu-ID"
-msgstr "Neues Konto mit Switch edu-ID erstellen"
 
 #: templates/account/oidc_result.html:56
 msgid "Switch edu-ID is linked to another account"
@@ -4395,20 +4392,34 @@ msgstr ""
 "Es wurde keine aktive Zugehörigkeit als Studierende:r gefunden, daher konnte "
 "dein Studierendenstatus nicht bestätigt werden."
 
-#: templates/account/oidc_result.html:111
+#: templates/account/oidc_result.html:102
+#: templates/account/oidc_result.html:132
+#, python-format
+msgid ""
+"If you are a student, add your university to your Switch edu-ID account "
+"under <a href=\"%(url)s\" class=\"alert-link\" target=\"_blank\" "
+"rel=\"noopener\">Organisations</a>, then verify your student status again in "
+"your profile."
+msgstr ""
+"Falls du studierst, füge deine Hochschule in deinem Switch edu-ID-Konto "
+"unter <a href=\"%(url)s\" class=\"alert-link\" target=\"_blank\" "
+"rel=\"noopener\">Organisationen</a> hinzu und bestätige danach deinen "
+"Studierendenstatus erneut in deinem Profil."
+
+#: templates/account/oidc_result.html:114
 msgid "Student status renewed"
 msgstr "Studierendenstatus erneuert"
 
-#: templates/account/oidc_result.html:114
+#: templates/account/oidc_result.html:117
 #, python-format
 msgid "Your student status has been verified and is valid until %(date)s."
 msgstr "Dein Studierendenstatus wurde bestätigt und ist gültig bis %(date)s."
 
-#: templates/account/oidc_result.html:123
+#: templates/account/oidc_result.html:126
 msgid "No student affiliation found"
 msgstr "Keine Zugehörigkeit als Studierende:r gefunden"
 
-#: templates/account/oidc_result.html:126
+#: templates/account/oidc_result.html:129
 msgid ""
 "Your Switch edu-ID account does not currently carry an active student "
 "affiliation. Your student status could not be renewed."
@@ -4416,7 +4427,7 @@ msgstr ""
 "Dein Switch edu-ID Konto hat zurzeit keine aktive Zugehörigkeit als "
 "Studierende:r. Dein Studierendenstatus konnte nicht erneuert werden."
 
-#: templates/account/oidc_result.html:135
+#: templates/account/oidc_result.html:143
 msgid "Continue"
 msgstr "Weiter"
 
@@ -4827,6 +4838,12 @@ msgstr ""
 #: utils/iban_validator.py:28
 msgid "The IBAN is invalid."
 msgstr "Die IBAN is inkorrekt."
+
+#~ msgid "Don't have a Switch edu-ID account?"
+#~ msgstr "Du hast kein Switch edu-ID-Konto?"
+
+#~ msgid "Create a new account with"
+#~ msgstr "Neues Konto erstellen mit"
 
 #~ msgid "{} of {} welcomed successfully"
 #~ msgstr "{} von {} erfolgreich begrüsst"

@@ -4214,16 +4214,17 @@ msgstr "Do you really want to remove the selected e-mail address?"
 msgid "Sign In"
 msgstr "Sign In"
 
-#: templates/account/login.html:18 templates/account/new_login.html:43
+#: templates/account/login.html:18 templates/account/new_login.html:55
 #: templates/account/password_reset.html:26
 msgid "Email address"
 msgstr "Email address"
 
-#: templates/account/login.html:22 templates/account/new_login.html:53
+#: templates/account/login.html:22 templates/account/new_login.html:29
+#: templates/account/new_login.html:65
 msgid "Password"
 msgstr "Password"
 
-#: templates/account/login.html:31 templates/account/new_login.html:23
+#: templates/account/login.html:31
 msgid "or"
 msgstr "or"
 
@@ -4231,27 +4232,27 @@ msgstr "or"
 msgid "create a new account"
 msgstr "create a new account"
 
-#: templates/account/login.html:37 templates/account/new_login.html:62
+#: templates/account/login.html:37 templates/account/new_login.html:74
 msgid "Forgot Password?"
 msgstr "Forgot Password?"
 
-#: templates/account/new_login.html:19
+#: templates/account/new_login.html:37
 msgid "Sign in with"
 msgstr ""
 
-#: templates/account/new_login.html:28 templates/account/new_login.html:67
-msgid "Sign in with password"
-msgstr "Sign in with password"
-
-#: templates/account/new_login.html:75
+#: templates/account/new_login.html:39 templates/account/new_login.html:84
 msgid "Don't have an account yet?"
 msgstr ""
 
-#: templates/account/new_login.html:76
-msgid "Create a new account with"
+#: templates/account/new_login.html:40 templates/account/oidc_result.html:48
+msgid "Create a new account using Switch edu-ID"
 msgstr ""
 
 #: templates/account/new_login.html:79
+msgid "Sign in with password"
+msgstr "Sign in with password"
+
+#: templates/account/new_login.html:85
 msgid "Create a new account (manually)"
 msgstr "Create a new account (manually)"
 
@@ -4286,10 +4287,6 @@ msgstr ""
 
 #: templates/account/oidc_result.html:45
 msgid "Sign in to my existing account"
-msgstr ""
-
-#: templates/account/oidc_result.html:48
-msgid "Create a new account using Switch edu-ID"
 msgstr ""
 
 #: templates/account/oidc_result.html:56
@@ -4340,26 +4337,36 @@ msgid ""
 "verified."
 msgstr ""
 
-#: templates/account/oidc_result.html:111
-msgid "Student status renewed"
+#: templates/account/oidc_result.html:102
+#: templates/account/oidc_result.html:132
+#, python-format
+msgid ""
+"If you are a student, add your university to your Switch edu-ID account "
+"under <a href=\"%(url)s\" class=\"alert-link\" target=\"_blank\" "
+"rel=\"noopener\">Organisations</a>, then verify your student status again in "
+"your profile."
 msgstr ""
 
 #: templates/account/oidc_result.html:114
+msgid "Student status renewed"
+msgstr ""
+
+#: templates/account/oidc_result.html:117
 #, python-format
 msgid "Your student status has been verified and is valid until %(date)s."
 msgstr ""
 
-#: templates/account/oidc_result.html:123
+#: templates/account/oidc_result.html:126
 msgid "No student affiliation found"
 msgstr ""
 
-#: templates/account/oidc_result.html:126
+#: templates/account/oidc_result.html:129
 msgid ""
 "Your Switch edu-ID account does not currently carry an active student "
 "affiliation. Your student status could not be renewed."
 msgstr ""
 
-#: templates/account/oidc_result.html:135
+#: templates/account/oidc_result.html:143
 msgid "Continue"
 msgstr ""
 

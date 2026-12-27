@@ -1,10 +1,10 @@
 {% extends "account/base.html" %}
 
-{% load i18n %}
+{% load i18n static %}
 
 {% comment %}
     Sign-in page of the Switch edu-ID staff pilot (EduIdLoginView): sign in or
-    create an account, each with Switch edu-ID or manually.
+    create an account, with Switch edu-ID or with a password, in two tabs.
 {% endcomment %}
 
 {% block head_title %}{% trans "Sign In" %}{% endblock %}
@@ -15,69 +15,77 @@
 
 {% block content %}
 
-    <div class="text-center mb-3">
-        {% include "snippets/edu_id_button.html" with url=edu_id_login_url label=_("Sign in with") size="lg" only %}
-
-        <div class="d-flex align-items-center gap-2 mx-auto my-2" style="max-width: 200px;">
-            <hr class="flex-grow-1">
-            <i>{% trans "or" %}</i>
-            <hr class="flex-grow-1">
+    <div class="card shadow-sm mx-auto" style="max-width: 420px;">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs nav-fill" role="tablist" style="--bs-nav-link-color: var(--bs-secondary-color); --bs-nav-link-hover-color: var(--bs-body-color);">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if not form.errors %}active{% endif %}" id="edu_id_tab" data-bs-toggle="tab" data-bs-target="#edu_id_pane" type="button" role="tab" aria-controls="edu_id_pane" aria-selected="{{ form.errors|yesno:"false,true" }}">
+                        <img class="only-light-theme" src="{% static "elements/eduid_logo.svg" %}" alt="Switch edu-ID" height="20">
+                        <img class="only-dark-theme" src="{% static "elements/eduid_logo_negative.svg" %}" alt="Switch edu-ID" height="20">
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if form.errors %}active{% endif %}" id="password_tab" data-bs-toggle="tab" data-bs-target="#password_pane" type="button" role="tab" aria-controls="password_pane" aria-selected="{{ form.errors|yesno:"true,false" }}">
+                        {% trans "Password" %}
+                    </button>
+                </li>
+            </ul>
         </div>
 
-        <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#pwd_login_section" aria-expanded="{{ form.errors|yesno:"true,false" }}" aria-controls="pwd_login_section">
-            {% trans "Sign in with password" %}
-        </button>
-    </div>
-
-    <div class="collapse {% if form.errors %}show{% endif %} my-3 mx-auto" id="pwd_login_section" style="max-width: 400px;">
-        <form method="POST" action="{% url "new_login" %}">
-            {% csrf_token %}
-            {% if redirect_field_value %}
-                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
-            {% endif %}
-            {% for error in form.non_field_errors %}
-                <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
-            {% endfor %}
-            <div class="mb-2">
-                <label for="email" class="form-label mb-0">
-                    {% trans "Email address" %}
-                </label>
-                <input type="email" name="login" class="form-control {% if form.login.errors %}is-invalid{% endif %}" id="email" autocomplete="email" value="{{ form.login.value|default:'' }}" required>
-                {% for error in form.login.errors %}
-                    <div class="invalid-feedback">{{ error }}</div>
-                {% endfor %}
+        <div class="card-body tab-content p-4">
+            <div class="tab-pane fade {% if not form.errors %}show active{% endif %} text-center" id="edu_id_pane" role="tabpanel" aria-labelledby="edu_id_tab">
+                {% include "snippets/edu_id_button.html" with url=edu_id_login_url label=_("Sign in with") size="lg" only %}
+                <p class="mt-3 mb-0">
+                    {% trans "Don't have an account yet?" %}<br/>
+                    <a href="{{ edu_id_signup_url }}">{% trans "Create a new account using Switch edu-ID" %}</a>
+                </p>
             </div>
 
-            <div class="mb-1">
-                <label for="password" class="form-label mb-0">
-                    {% trans "Password" %}
-                </label>
-                <input type="password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="password" autocomplete="current-password">
-                {% for error in form.password.errors %}
-                    <div class="invalid-feedback">{{ error }}</div>
-                {% endfor %}
-            </div>
-            <small class="form-text text-muted">
-                <a href="{% url "account_reset_password" %}">
-                    {% trans "Forgot Password?" %}
-                </a>
-            </small>
-            <div class="mt-2 text-center">
-                <button class="btn btn-secondary btn-sm" type="submit">
-                    {% trans "Sign in with password" %}
-                </button>
-            </div>
-        </form>
-    </div>
-    <hr/>
+            <div class="tab-pane fade {% if form.errors %}show active{% endif %}" id="password_pane" role="tabpanel" aria-labelledby="password_tab">
+                <form method="POST" action="{% url "new_login" %}">
+                    {% csrf_token %}
+                    {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}"/>
+                    {% endif %}
+                    {% for error in form.non_field_errors %}
+                        <div class="alert alert-danger py-2" role="alert">{{ error }}</div>
+                    {% endfor %}
+                    <div class="mb-2">
+                        <label for="email" class="form-label mb-0">
+                            {% trans "Email address" %}
+                        </label>
+                        <input type="email" name="login" class="form-control {% if form.login.errors %}is-invalid{% endif %}" id="email" autocomplete="email" value="{{ form.login.value|default:'' }}" required>
+                        {% for error in form.login.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
 
-    <div class="text-center">
-        <p class="mb-2">{% trans "Don't have an account yet?" %}</p>
-        {% include "snippets/edu_id_button.html" with url=edu_id_signup_url label=_("Create a new account with") classes="mb-2" only %}
-        <br/>
-        <a href="{{ signup_url }}">
-            {% trans "Create a new account (manually)" %}
-        </a>
+                    <div class="mb-1">
+                        <label for="password" class="form-label mb-0">
+                            {% trans "Password" %}
+                        </label>
+                        <input type="password" name="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="password" autocomplete="current-password">
+                        {% for error in form.password.errors %}
+                            <div class="invalid-feedback">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <small class="form-text text-muted">
+                        <a href="{% url "account_reset_password" %}">
+                            {% trans "Forgot Password?" %}
+                        </a>
+                    </small>
+                    <div class="mt-2 text-center">
+                        <button class="btn btn-secondary btn-sm" type="submit">
+                            {% trans "Sign in with password" %}
+                        </button>
+                    </div>
+                </form>
+                <p class="text-center mt-3 mb-0">
+                    {% trans "Don't have an account yet?" %}<br/>
+                    <a href="{{ signup_url }}">{% trans "Create a new account (manually)" %}</a>
+                </p>
+            </div>
+        </div>
     </div>
 
 {% endblock %}

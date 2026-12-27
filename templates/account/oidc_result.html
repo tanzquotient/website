@@ -99,6 +99,9 @@
                     {% else %}
                         <i class="bi bi-info-circle"></i>
                         {% trans "No active student affiliation was found, so your student status could not be verified." %}
+                        {% blocktrans trimmed with url="https://eduid.ch/account/organisations" %}
+                            If you are a student, add your university to your Switch edu-ID account under <a href="{{ url }}" class="alert-link" target="_blank" rel="noopener">Organisations</a>, then verify your student status again in your profile.
+                        {% endblocktrans %}
                     {% endif %}
                 </p>
             </div>
@@ -124,6 +127,11 @@
                     </h4>
                     <p class="mb-0">
                         {% trans "Your Switch edu-ID account does not currently carry an active student affiliation. Your student status could not be renewed." %}
+                    </p>
+                    <p class="mb-0 mt-2">
+                        {% blocktrans trimmed with url="https://eduid.ch/account/organisations" %}
+                            If you are a student, add your university to your Switch edu-ID account under <a href="{{ url }}" class="alert-link" target="_blank" rel="noopener">Organisations</a>, then verify your student status again in your profile.
+                        {% endblocktrans %}
                     </p>
                 </div>
             {% endif %}

@@ -381,6 +381,7 @@ class AccountModeTests(EduIdTestCase):
         response = self.flow("link", edu_id_sub="L1", affiliations=())
         self.assertEqual(response.context["result"], "linked")
         self.assertFalse(response.context["is_student"])
+        self.assertContains(response, "https://eduid.ch/account/organisations")
         response = self.flow("link", edu_id_sub="L1")
         self.assertRedirects(
             response, reverse("profile"), fetch_redirect_response=False
@@ -388,6 +389,10 @@ class AccountModeTests(EduIdTestCase):
         response = self.flow("renew", edu_id_sub="L1")
         self.assertEqual(response.context["result"], "renewed")
         self.assertTrue(response.context["is_student"])
+        self.assertNotContains(response, "https://eduid.ch/account/organisations")
+        response = self.flow("renew", edu_id_sub="L1", affiliations=())
+        self.assertFalse(response.context["is_student"])
+        self.assertContains(response, "https://eduid.ch/account/organisations")
         response = self.flow("renew", edu_id_sub="OTHER")
         self.assertEqual(response.status_code, 400)
 
@@ -472,12 +477,14 @@ class PagesTests(EduIdTestCase):
         response = self.client.get(f"{reverse('new_login')}?next=/en/courses/")
         self.assertContains(response, "mode=login&amp;next=%2Fen%2Fcourses%2F")
         self.assertContains(response, "mode=signup&amp;next=%2Fen%2Fcourses%2F")
-        self.assertContains(response, 'id="pwd_login_section"')
+        self.assertContains(response, 'id="password_pane"')
         self.assertContains(response, reverse("account_signup"))
         response = self.client.post(
             reverse("new_login"), {"login": "nobody@example.com", "password": "x"}
         )
-        self.assertContains(response, "collapse show")
+        self.assertContains(
+            response, 'class="tab-pane fade show active" id="password_pane"'
+        )
 
     def test_edu_id_account_sets_password_without_old_one(self):
         self.flow("signup")

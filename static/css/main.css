@@ -13,6 +13,12 @@ body {
     }
 }
 
+/* Show an element only in the light or the dark theme, e.g. a logo variant. */
+[data-bs-theme="dark"] .only-light-theme,
+[data-bs-theme="light"] .only-dark-theme {
+    display: none;
+}
+
 [data-bs-theme="dark"] {
     a:not(.btn, .dropdown-item, .list-group-item) {
         color: #bf5b5d;
