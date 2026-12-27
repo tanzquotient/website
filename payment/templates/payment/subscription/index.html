@@ -27,7 +27,11 @@
                 {% trans "The online payment could not be started. Please try again later or use another payment method." %}
             </div>
         {% endif %}
-        {% if can_pay or subscription.paid %}
+        {% if payrexx_processing %}
+            <div class="alert alert-info">
+                {% trans "Your payment is being processed. Please reload this page in a moment." %}
+            </div>
+        {% elif can_pay or subscription.paid %}
             {% include "payment/subscription/snippets/payment_state_alert.html" %}
         {% endif %}
         <div class="rounded-3 overflow-hidden">
@@ -99,7 +103,7 @@
                 </tfoot>
             </table>
         </div>
-        {% if can_pay and not subscription.paid %}
+        {% if can_pay and not subscription.paid and not payrexx_processing %}
             {% include "payment/subscription/snippets/payment_options.html" %}
         {% endif %}
     </div>

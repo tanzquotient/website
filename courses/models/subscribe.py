@@ -6,6 +6,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import (
     PROTECT,
     BooleanField,
@@ -255,7 +256,15 @@ class Subscribe(Model):
         )
 
     def mark_as_paid(self, payment_method, user=None) -> bool:
-        if self.state == SubscribeState.CONFIRMED:
+        if self.state != SubscribeState.CONFIRMED:
+            return False
+
+        with transaction.atomic():
+            # Another payment may have arrived since this object was loaded
+            stored = Subscribe.objects.select_for_update().filter(pk=self.pk)
+            if stored.values_list("state", flat=True).get() != SubscribeState.CONFIRMED:
+                return False
+
             with reversion.create_revision():
                 self.state = SubscribeState.PAID
                 self.paymentmethod = payment_method
@@ -263,17 +272,16 @@ class Subscribe(Model):
                 if user is not None:
                     reversion.set_user(user)
                 reversion.set_comment(f"Paid using payment method {payment_method}")
-            if self.paymentmethod in [
-                PaymentMethod.ONLINE,
-                PaymentMethod.CARD,
-                PaymentMethod.TWINT,
-            ]:
-                from courses.emailcenter import send_online_payment_successful
 
-                send_online_payment_successful(self)
-            return True
-        else:
-            return False
+        if payment_method in [
+            PaymentMethod.ONLINE,
+            PaymentMethod.CARD,
+            PaymentMethod.TWINT,
+        ]:
+            from courses.emailcenter import send_online_payment_successful
+
+            send_online_payment_successful(self)
+        return True
 
     def mark_as_paid_if_covered(self, user=None) -> bool:
         """Marks as paid if nothing is left to pay, without sending an email."""

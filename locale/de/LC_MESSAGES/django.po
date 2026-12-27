@@ -3454,6 +3454,10 @@ msgid "The online payment could not be started. Please try again later or use an
 msgstr "Die Online-Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart."
 
 #: payment/templates/payment/subscription/index.html
+msgid "Your payment is being processed. Please reload this page in a moment."
+msgstr "Deine Zahlung wird verarbeitet. Bitte lade diese Seite in einem Moment neu."
+
+#: payment/templates/payment/subscription/index.html
 msgid "Price reduction"
 msgstr "Preisreduktion"
 

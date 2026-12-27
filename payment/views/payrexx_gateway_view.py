@@ -34,11 +34,14 @@ def payrexx_gateway_view(request: HttpRequest, usi: str, method: str):
             "Payrexx payments are not enabled for this course."
         )
 
-    if subscription.state not in SubscribeState.TO_PAY_STATES:
-        return HttpResponseBadRequest("This subscription cannot be paid.")
-
-    if not subscription.open_amount() > 0:
-        return HttpResponseBadRequest("No outstanding balance.")
+    payment_page_url = request.build_absolute_uri(
+        reverse("payment:subscription_payment", args=[usi])
+    )
+    if (
+        subscription.state not in SubscribeState.TO_PAY_STATES
+        or not subscription.open_amount() > 0
+    ):
+        return redirect(payment_page_url)
 
     pending = PayrexxGateway.objects.filter(
         subscription=subscription,
@@ -61,15 +64,11 @@ def payrexx_gateway_view(request: HttpRequest, usi: str, method: str):
         )
         return redirect(existing.link)
 
-    payment_page_url = request.build_absolute_uri(
-        reverse("payment:subscription_payment", args=[usi])
-    )
-
     try:
         link, gateway_id, gross = create_gateway(
             subscription,
             method,
-            success_url=payment_page_url,
+            success_url=f"{payment_page_url}?payrexx_success=1",
             cancel_url=payment_page_url,
         )
     except requests.RequestException, ValueError, KeyError, IndexError:

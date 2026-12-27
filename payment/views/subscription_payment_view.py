@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 from courses.models import Subscribe, SubscribeState, Voucher
 from email_system.services import send_email
 from payment.forms import VoucherForm
+from payment.models import PayrexxGateway
 from payment.services.payrexx import compute_gross
 from tq_website import settings
 
@@ -57,10 +58,17 @@ def subscription_payment_view(request: HttpRequest, usi: str):
     card_gross = compute_gross(subscription, "card")
     twint_gross = compute_gross(subscription, "twint")
 
+    can_pay = subscription.state in SubscribeState.TO_PAY_STATES
+    latest_checkout = subscription.payrexx_gateways.first()
     context = {
         "subscription": subscription,
-        "can_pay": subscription.state in SubscribeState.TO_PAY_STATES,
+        "can_pay": can_pay,
         "payrexx_error": "payrexx_error" in request.GET,
+        # Back from the checkout before the webhook has arrived
+        "payrexx_processing": can_pay
+        and "payrexx_success" in request.GET
+        and latest_checkout is not None
+        and latest_checkout.status == PayrexxGateway.PENDING,
         "voucher_form": voucher_form,
         "voucher_for_remainder": voucher_for_remainder,
         "voucher_applied": voucher_applied,

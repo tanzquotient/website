@@ -39,6 +39,7 @@ class PaymentProcessor:
         new_payments.update(type=Type.IRRELEVANT)
 
     @staticmethod
+    @transaction.atomic
     def match_payments(queryset=Payment.objects) -> None:
         """Tries to match payments to Subscriptions and creates a SubscriptionPayment for each"""
         new_payments = queryset.filter(
@@ -82,7 +83,9 @@ class PaymentProcessor:
                     continue
 
                 # Now we know there is exactly one subscription
-                matched_subscription: Subscribe = subscription_query.get()
+                matched_subscription: Subscribe = (
+                    subscription_query.select_for_update().get()
+                )
 
                 # Only confirmed subscriptions should be paid
                 if matched_subscription.state != SubscribeState.CONFIRMED:
@@ -187,6 +190,8 @@ class PaymentProcessor:
         if (
             payment.state in [State.NEW, State.MANUAL]
             and payment.type == Type.SUBSCRIPTION_PAYMENT
+            # The webhook sets these figures, as the amount includes the fee
+            and not payment.is_payrexx
         ):
             remaining_amount = (
                 payment.amount - payment.subscription_payments_amount_sum()

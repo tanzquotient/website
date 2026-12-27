@@ -27,7 +27,7 @@ class PaymentAdmin(admin.ModelAdmin):
         "subscription_payments_amount_sum",
         "list_subscriptions",
     ]
-    list_filter = ["state", "type", "credit_debit"]
+    list_filter = ["state", "type", "credit_debit", "source"]
     search_fields = [
         "id",
         "name",
@@ -72,10 +72,18 @@ class PaymentAdmin(admin.ModelAdmin):
         "currency_code",
         "remittance_user_string",
         "filename",
+        "source",
         "file",
         "iban",
         "bic",
     )
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        # "Check balance" skips Payrexx payments, so staff correct them by hand
+        if obj and obj.is_payrexx:
+            return [field for field in fields if field != "amount_to_reimburse"]
+        return fields
 
 
 @admin.register(FinanceFile)
