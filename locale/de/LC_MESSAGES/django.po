@@ -3431,6 +3431,22 @@ msgstr "Zahlungsstatus"
 msgid "Voucher applied"
 msgstr "Gutschein eingelöst"
 
+#: payment/templates/payment/subscription/index.html
+msgid "Price reduction"
+msgstr "Preisreduktion"
+
+#: payment/templates/payment/subscription/index.html
+msgid "Refund"
+msgstr "Rückerstattung"
+
+#: payment/templates/payment/subscription/index.html
+msgid "Overpayment"
+msgstr "Überzahlung"
+
+#: payment/views/subscription_payment_view.py
+msgid "Vouchers cannot be redeemed for this subscription."
+msgstr "Für diese Anmeldung können keine Gutscheine eingelöst werden."
+
 #: payment/templates/payment/subscription/index.html:13
 msgid "The voucher has been successfully applied (see details below)."
 msgstr "Der Gutschein wurde erfolgreich eingelöst (siehe Details unten)."

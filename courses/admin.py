@@ -747,6 +747,11 @@ class SubscribeAdmin(UserFullNameAdminMixin, VersionAdmin):
             )
         )
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # The price may have been lowered so far that nothing is left to pay
+        obj.mark_as_paid_if_covered(request.user)
+
     actions = [
         match_partners,
         unmatch_partners,

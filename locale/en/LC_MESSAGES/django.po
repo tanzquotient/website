@@ -3395,6 +3395,22 @@ msgstr "Payment Status"
 msgid "Voucher applied"
 msgstr "Voucher applied"
 
+#: payment/templates/payment/subscription/index.html
+msgid "Price reduction"
+msgstr "Price reduction"
+
+#: payment/templates/payment/subscription/index.html
+msgid "Refund"
+msgstr "Refund"
+
+#: payment/templates/payment/subscription/index.html
+msgid "Overpayment"
+msgstr "Overpayment"
+
+#: payment/views/subscription_payment_view.py
+msgid "Vouchers cannot be redeemed for this subscription."
+msgstr "Vouchers cannot be redeemed for this subscription."
+
 #: payment/templates/payment/subscription/index.html:13
 msgid "The voucher has been successfully applied (see details below)."
 msgstr "The voucher has been successfully applied (see details below)."

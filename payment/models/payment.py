@@ -1,9 +1,14 @@
+import re
+
 from django.db import models
 
 from courses.models import Subscribe
 
 from . import FinanceFile
 from .choices import *
+
+# also accept USL since I is often typed as L
+RE_USI_STRICT = re.compile(r"[USILusil]{3}[\- _]*(?P<usi>[a-zA-Z0-9]{6})")
 
 
 class Payment(models.Model):
@@ -53,6 +58,13 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment ({self.credit_debit}) of {self.amount} by {self.name}"
+
+    def named_usis(self) -> list[str]:
+        """The subscription identifiers the payer wrote into the transfer."""
+        remittance = self.remittance_user_string or ""
+        return RE_USI_STRICT.findall(remittance) or RE_USI_STRICT.findall(
+            remittance.replace(" ", "")
+        )
 
     def courses(self):
         return [subscription.course for subscription in self.subscriptions.all()]

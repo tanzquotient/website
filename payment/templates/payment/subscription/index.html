@@ -52,17 +52,37 @@
                 </tr>
                 {% for price_reduction in subscription.price_reductions.all|dictsort:"created_at" %}
                     <tr>
-                        <td>{% trans "Voucher" %}</td>
-                        <td>{% trans "Code" %}: {{ price_reduction.used_voucher.key }}, {% trans "Value" %}: {{ price_reduction.used_voucher.value_string }}</td>
+                        {% if price_reduction.used_voucher %}
+                            <td>{% trans "Voucher" %}</td>
+                            <td>{% trans "Code" %}: {{ price_reduction.used_voucher.key }}, {% trans "Value" %}: {{ price_reduction.used_voucher.value_string }}</td>
+                        {% else %}
+                            <td>{% trans "Price reduction" %}</td>
+                            <td>{% trans "Date" %}: {{ price_reduction.created_at }}</td>
+                        {% endif %}
                         <td class="text-end">-&nbsp;{{ price_reduction.amount }}&nbsp;CHF</td>
                     </tr>
                 {% endfor %}
                 {% for subscription_payment in subscription.subscription_payments.all %}
-                    <tr>
-                        <td>{% trans "Payment" %}</td>
-                        <td>{% trans "Date" %}: {{ subscription_payment.payment.date }}</td>
-                        <td class="text-end">-&nbsp;{{ subscription_payment.amount }}&nbsp;CHF</td>
-                    </tr>
+                    {% if subscription_payment.amount < 0 %}
+                        <tr>
+                            <td>{% trans "Refund" %}</td>
+                            <td>{% trans "Date" %}: {{ subscription_payment.payment.date }}</td>
+                            <td class="text-end">+&nbsp;{{ subscription_payment.amount|stringformat:"s"|slice:"1:" }}&nbsp;CHF</td>
+                        </tr>
+                    {% elif subscription_payment.received_amount %}
+                        <tr>
+                            <td>{% trans "Payment" %}</td>
+                            <td>{% trans "Date" %}: {{ subscription_payment.payment.date }}</td>
+                            <td class="text-end">-&nbsp;{{ subscription_payment.received_amount }}&nbsp;CHF</td>
+                        </tr>
+                    {% endif %}
+                    {% if subscription_payment.overpayment %}
+                        <tr>
+                            <td>{% trans "Overpayment" %}</td>
+                            <td></td>
+                            <td class="text-end">+&nbsp;{{ subscription_payment.overpayment }}&nbsp;CHF</td>
+                        </tr>
+                    {% endif %}
                 {% endfor %}
                 </tbody>
                 <tfoot>
@@ -74,7 +94,7 @@
                 </tfoot>
             </table>
         </div>
-        {% if can_pay and not subscription.paid and not subscription.open_amount.is_zero %}
+        {% if can_pay and not subscription.paid %}
             {% include "payment/subscription/snippets/payment_options.html" %}
         {% endif %}
     </div>

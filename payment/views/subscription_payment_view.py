@@ -29,7 +29,8 @@ def subscription_payment_view(request: HttpRequest, usi: str):
         if subscription.state in SubscribeState.TO_PAY_STATES:
             voucher = Voucher.objects.get(key=voucher_form.cleaned_data["voucher_code"])
             voucher_for_remainder = voucher.apply_to(subscription, user)[1]
-            voucher_applied = True
+            voucher.refresh_from_db()
+            voucher_applied = voucher.used
             voucher_form = VoucherForm()
         else:
             voucher_form.add_error(

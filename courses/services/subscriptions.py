@@ -112,16 +112,17 @@ def confirm_subscription(
 
     if subscription.state == models.SubscribeState.NEW:
         with reversion.create_revision():
-            subscription.generate_price_to_pay()  # Make sure the price is generated
             new_state = (
                 SubscribeState.COMPLETED
-                if not subscription.price_to_pay
+                if not subscription.get_price_to_pay()
                 else SubscribeState.CONFIRMED
             )
             subscription.state = new_state
             subscription.save()
 
             reversion.set_comment(f"Updated state to {new_state}")
+
+        subscription.mark_as_paid_if_covered(request.user if request else None)
 
         mail = send_participation_confirmation(subscription)
         if mail:
