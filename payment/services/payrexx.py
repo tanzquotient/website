@@ -9,7 +9,7 @@ Auth: Payrexx recommends X-API-KEY header authentication (pass API secret direct
 import hashlib
 import hmac
 import logging
-from decimal import ROUND_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_UP, Decimal
 
 import requests
 from django.conf import settings
@@ -17,6 +17,7 @@ from django.conf import settings
 log = logging.getLogger(__name__)
 
 PAYREXX_API_BASE = "https://api.payrexx.com/v1.16"
+GATEWAY_VALIDITY_MINUTES = 30
 
 
 def gross_up(net: Decimal, fee_rate: Decimal, fee_flat: Decimal) -> Decimal:
@@ -36,10 +37,17 @@ def _fee_config(method: str) -> tuple[Decimal, Decimal]:
     return cfg["card_fee_rate"], cfg["card_fee_flat"]
 
 
+def net_from_gross(gross: Decimal, method: str) -> Decimal:
+    """Inverse of gross_up: the amount credited for a charge of `gross`."""
+    fee_rate, fee_flat = _fee_config(method)
+    net = gross * (1 - fee_rate) - fee_flat
+    return max(Decimal(0), net.quantize(Decimal("0.01"), ROUND_DOWN))
+
+
 def _payment_methods(method: str) -> list[str]:
     if method == "twint":
         return ["twint"]
-    return ["visa", "mastercard"]
+    return ["visa", "mastercard", "apple-pay", "google-pay", "samsung-pay"]
 
 
 def compute_gross(subscription, method: str) -> Decimal:
@@ -65,6 +73,7 @@ def create_gateway(
         "amount": int(gross * 100),  # Payrexx expects cents
         "currency": "CHF",
         "referenceId": subscription.usi,
+        "validity": GATEWAY_VALIDITY_MINUTES,
         "successRedirectUrl": success_url,
         "failedRedirectUrl": cancel_url,
         "cancelRedirectUrl": cancel_url,
@@ -96,10 +105,11 @@ def create_gateway(
 def verify_webhook_signature(body: bytes, signature: str) -> bool:
     """
     Verify the X-Webhook-Signature header sent by Payrexx.
-    Returns True when no signing key is configured (dev/staging without key).
+    Rejects everything when no signing key is configured.
     """
     key = settings.PAYREXX.get("webhook_signing_key", "")
     if not key:
-        return True
+        log.error("Payrexx webhook: no signing key configured, rejecting")
+        return False
     expected = hmac.new(key.encode(), body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature)

@@ -3431,6 +3431,28 @@ msgstr "Zahlungsstatus"
 msgid "Voucher applied"
 msgstr "Gutschein eingelöst"
 
+#: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "Card / TWINT"
+msgstr "Karte / TWINT"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "Card, Apple Pay, Google Pay or Samsung Pay"
+msgstr "Karte, Apple Pay, Google Pay oder Samsung Pay"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+#, python-format
+msgid "Processing fee: CHF %(fee)s. Total charged: CHF %(total)s."
+msgstr "Bearbeitungsgebühr: CHF %(fee)s. Belasteter Gesamtbetrag: CHF %(total)s."
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+#, python-format
+msgid "Pay CHF %(total)s"
+msgstr "CHF %(total)s bezahlen"
+
+#: payment/templates/payment/subscription/index.html
+msgid "The online payment could not be started. Please try again later or use another payment method."
+msgstr "Die Online-Zahlung konnte nicht gestartet werden. Bitte versuche es später noch einmal oder wähle eine andere Zahlungsart."
+
 #: payment/templates/payment/subscription/index.html
 msgid "Price reduction"
 msgstr "Preisreduktion"

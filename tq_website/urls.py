@@ -20,6 +20,7 @@ import events.urls
 import payment.urls
 import survey.urls
 import url_shortener.urls
+from payment.views import payrexx_webhook_view
 
 from .views import (
     WellKnownRedirectView,
@@ -67,6 +68,10 @@ urlpatterns += [
 
 urlpatterns += [
     path("s/", include(url_shortener.urls, namespace="url_shortener")),
+]
+
+urlpatterns += [
+    path("payment/webhook/payrexx/", payrexx_webhook_view, name="payrexx_webhook"),
 ]
 
 urlpatterns += i18n_patterns(

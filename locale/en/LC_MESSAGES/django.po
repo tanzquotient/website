@@ -3395,6 +3395,28 @@ msgstr "Payment Status"
 msgid "Voucher applied"
 msgstr "Voucher applied"
 
+#: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "Card / TWINT"
+msgstr "Card / TWINT"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "Card, Apple Pay, Google Pay or Samsung Pay"
+msgstr "Card, Apple Pay, Google Pay or Samsung Pay"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+#, python-format
+msgid "Processing fee: CHF %(fee)s. Total charged: CHF %(total)s."
+msgstr "Processing fee: CHF %(fee)s. Total charged: CHF %(total)s."
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
+#, python-format
+msgid "Pay CHF %(total)s"
+msgstr "Pay CHF %(total)s"
+
+#: payment/templates/payment/subscription/index.html
+msgid "The online payment could not be started. Please try again later or use another payment method."
+msgstr "The online payment could not be started. Please try again later or use another payment method."
+
 #: payment/templates/payment/subscription/index.html
 msgid "Price reduction"
 msgstr "Price reduction"

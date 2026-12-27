@@ -22,8 +22,10 @@ from courses.models import (
     VoucherPurpose,
 )
 from courses.services.subscriptions import confirm_subscription
-from payment.models import Payment, SubscriptionPayment
+from payment.models import Payment, PayrexxGateway, SubscriptionPayment
 from payment.payment_processor import PaymentProcessor
+from payment.services.payrexx import compute_gross
+from payment.services.payrexx_settlement import process_transaction
 
 
 # Vouchers render a PDF on creation, which should not end up in the media folder
@@ -304,6 +306,34 @@ class BankTransferTests(PaymentTestCase):
 
         payment.refresh_from_db()
         self.assertEqual(payment.amount_to_reimburse, 0)
+
+
+class PayrexxTests(PaymentTestCase):
+    def test_twint_fee_is_taken_from_the_checkout_not_the_reported_brand(self):
+        subscription = self.subscribe("twint")
+        gross = compute_gross(subscription, "twint")
+        PayrexxGateway.objects.create(
+            subscription=subscription,
+            payment_method=PayrexxGateway.METHOD_TWINT,
+            gateway_id=1,
+            link="https://example.com/pay",
+            gross_amount=gross,
+        )
+        transaction = {
+            "id": 7,
+            "status": "confirmed",
+            "amount": int(gross * 100),
+            "invoice": {"referenceId": subscription.usi, "paymentRequestId": 1},
+            "payment": {"brand": "an unexpected brand name"},
+        }
+
+        with patch("courses.emailcenter.send_online_payment_successful"):
+            process_transaction(transaction)
+
+        subscription = self.reload(subscription)
+        self.assertEqual(subscription.sum_of_payments(), 80)
+        self.assertEqual(subscription.state, SubscribeState.PAID)
+        self.assertEqual(subscription.paymentmethod, "twint")
 
 
 class TeacherConfirmationTests(PaymentTestCase):

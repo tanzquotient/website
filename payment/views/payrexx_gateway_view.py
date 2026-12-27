@@ -1,12 +1,19 @@
 import logging
+from datetime import timedelta
 
+import requests
 from django.http import HttpRequest, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
+from django.utils import timezone
 
 from courses.models import Subscribe, SubscribeState
 from payment.models import PayrexxGateway
-from payment.services.payrexx import create_gateway
+from payment.services.payrexx import (
+    GATEWAY_VALIDITY_MINUTES,
+    compute_gross,
+    create_gateway,
+)
 
 log = logging.getLogger(__name__)
 
@@ -33,16 +40,19 @@ def payrexx_gateway_view(request: HttpRequest, usi: str, method: str):
     if not subscription.open_amount() > 0:
         return HttpResponseBadRequest("No outstanding balance.")
 
-    # Reuse an existing pending gateway to prevent double-charging the user
-    existing = (
-        PayrexxGateway.objects.filter(
-            subscription=subscription,
-            payment_method=method,
-            status=PayrexxGateway.PENDING,
-        )
-        .order_by("-created_at")
-        .first()
+    pending = PayrexxGateway.objects.filter(
+        subscription=subscription,
+        payment_method=method,
+        status=PayrexxGateway.PENDING,
     )
+
+    # Reuse a link only while it is still valid and charges the current amount.
+    # The margin leaves time to complete the payment.
+    reusable_since = timezone.now() - timedelta(minutes=GATEWAY_VALIDITY_MINUTES - 10)
+    existing = pending.filter(
+        gross_amount=compute_gross(subscription, method),
+        created_at__gt=reusable_since,
+    ).first()
     if existing:
         log.info(
             "Reusing existing pending Payrexx gateway %s for subscription %s",
@@ -55,13 +65,18 @@ def payrexx_gateway_view(request: HttpRequest, usi: str, method: str):
         reverse("payment:subscription_payment", args=[usi])
     )
 
-    link, gateway_id, gross = create_gateway(
-        subscription,
-        method,
-        success_url=payment_page_url,
-        cancel_url=payment_page_url,
-    )
+    try:
+        link, gateway_id, gross = create_gateway(
+            subscription,
+            method,
+            success_url=payment_page_url,
+            cancel_url=payment_page_url,
+        )
+    except requests.RequestException, ValueError, KeyError, IndexError:
+        log.exception("Payrexx gateway creation failed for subscription %s", usi)
+        return redirect(f"{payment_page_url}?payrexx_error=1")
 
+    pending.update(status=PayrexxGateway.EXPIRED)
     PayrexxGateway.objects.create(
         subscription=subscription,
         payment_method=method,
