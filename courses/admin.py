@@ -23,7 +23,7 @@ from courses.filters import *
 from groups.admin.tq_user_admin import UserFullNameAdminMixin
 from utils import HTMLUtils, TranslationUtils
 
-from .models import Address, Room, StudentValidityGrant
+from .models import Address, CourseTypeRecommendation, Room, StudentValidityGrant
 
 
 class RoomAdminForm(TranslatableModelForm):
@@ -582,8 +582,22 @@ class CourseAdmin(TranslatableAdmin):
         )
 
 
+class CourseTypeRecommendationInline(admin.TabularInline):
+    model = CourseTypeRecommendation
+    fk_name = "course_type"
+    extra = 0
+    autocomplete_fields = ["participant_of"]
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "participant_of":
+            remove_related_buttons(formfield)
+        return formfield
+
+
 @admin.register(CourseType)
 class CourseTypeAdmin(TranslatableAdmin):
+    inlines = [CourseTypeRecommendationInline]
     list_display = (
         "title",
         "format_styles",

@@ -4,6 +4,9 @@
 <tr>
     <td>
         <div>
+            {% if item.is_recommended %}
+                {% include "courses/snippets/offering_components/recommended_marker.html" only %}
+            {% endif %}
             <a href="{% url 'courses:course_detail' item.id %}">
                 {{ item.type.title }}
             </a>

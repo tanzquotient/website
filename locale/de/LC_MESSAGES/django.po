@@ -1771,6 +1771,14 @@ msgid "Time unknown"
 msgstr "Zeit unbekannt"
 
 #: courses/templates/courses/snippets/level.html:4
+#: courses/templates/courses/snippets/offering_components/offering_recommended_courses.html:5
+msgid "Recommended for you"
+msgstr "Für dich empfohlen"
+
+#: courses/templates/courses/snippets/offering_components/offering_recommended_courses.html:6
+msgid "Based on your recent courses."
+msgstr "Basierend auf deinen letzten Kursen."
+
 #: courses/templates/courses/snippets/offering_components/offering_list_course_entry_row.html:21
 msgid "Not specified"
 msgstr "Nicht angegeben"

@@ -5,6 +5,7 @@ from .choices import *
 from .confirmation import Confirmation
 from .course import Course
 from .course_type import CourseType
+from .course_type_recommendation import CourseTypeRecommendation
 from .irregular_lesson import IrregularLesson
 from .lesson_details import LessonDetails
 from .lesson_occurrence import LessonOccurrence

@@ -1,28 +1,40 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
+from cms.api import add_plugin
+from cms.models import Placeholder
+from cms.plugin_rendering import ContentRenderer
 from django.conf import settings
-from django.contrib.auth.models import Group, Permission, User
+from django.contrib.auth.models import AnonymousUser, Group, Permission, User
 from django.contrib.auth.signals import user_logged_in
+from django.core.cache import cache
 from django.template import Context, Template
-from django.test import SimpleTestCase, TestCase
+from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone, translation
+from sekizai.context import SekizaiContext
 
 from courses.models import (
     Course,
     CourseSubscriptionType,
     CourseType,
+    CourseTypeRecommendation,
     LessonOccurrence,
     LessonOccurrenceTeach,
     Offering,
     Period,
     Style,
+    Subscribe,
+    SubscribeState,
     UserProfile,
 )
 from courses.services.data.teachers_overview import (
     get_teacher_lessons_data,
     get_teachers_overview_data,
+)
+from courses.services.recommendations import (
+    get_recommended_courses,
+    recommended_section,
 )
 from groups.definitions import GroupDefinitions
 from groups.services import update_groups
@@ -379,3 +391,202 @@ class TableTests(SimpleTestCase):
 
         self.assertIn("<tfoot", html)
         self.assertIn("TOTAL", html)
+
+
+class RecommendedCoursesTests(TestCase):
+    def setUp(self):
+        # The course list is cached across tests
+        cache.clear()
+        self.user = User.objects.create_user(username="dancer")
+        self.today = timezone.localdate()
+        self.past_offering = self.create_offering("Past", start_in_days=-90)
+        self.offering = self.create_offering("Next", start_in_days=14, active=True)
+        self.salsa3 = self.create_type("Salsa 3")
+        self.salsa4 = self.create_type("Salsa 4", predecessors=[self.salsa3])
+        self.attended = self.subscribe(
+            self.create_course(self.past_offering, self.salsa3)
+        )
+        self.course = self.create_course(self.offering, self.salsa4)
+
+    def create_offering(self, name, start_in_days, **kwargs):
+        start = self.today + timedelta(days=start_in_days)
+        period = Period.objects.create(
+            date_from=start, date_to=start + timedelta(days=60)
+        )
+        return Offering.objects.create(name=name, period=period, display=True, **kwargs)
+
+    def create_type(self, title, predecessors=()):
+        course_type = CourseType.objects.create()
+        course_type.set_current_language("en")
+        course_type.title = title
+        course_type.save()
+        course_type.predecessors.set(predecessors)
+        return course_type
+
+    def create_course(self, offering, course_type):
+        return Course.objects.create(name="Course", offering=offering, type=course_type)
+
+    def subscribe(self, course, state=SubscribeState.COMPLETED):
+        return Subscribe.objects.create(user=self.user, course=course, state=state)
+
+    def recommended(self):
+        follow_ups, companions = get_recommended_courses(
+            self.user, Course.objects.all()
+        )
+        return follow_ups + companions
+
+    def test_successor_of_recent_course_is_recommended(self):
+        self.assertEqual(self.recommended(), [self.course])
+
+    def test_nothing_recommended_to_anonymous_users(self):
+        self.assertEqual(
+            get_recommended_courses(AnonymousUser(), Course.objects.all()), ([], [])
+        )
+
+    def test_rejected_predecessor_does_not_count(self):
+        self.attended.state = SubscribeState.REJECTED
+        self.attended.save()
+
+        self.assertEqual(self.recommended(), [])
+
+    def test_predecessor_taken_too_long_ago_does_not_count(self):
+        self.offering.early_signup_max_days = 10
+        self.offering.save()
+
+        self.assertEqual(self.recommended(), [])
+        self.assertFalse(self.course.is_user_eligible_for_early_signup(self.user))
+
+    def test_concurrent_predecessor_does_not_count(self):
+        self.attended.course.offering = self.offering
+        self.attended.course.save()
+        self.attended.state = SubscribeState.CONFIRMED
+        self.attended.save()
+
+        self.assertEqual(self.recommended(), [])
+        self.assertFalse(self.course.is_user_eligible_for_early_signup(self.user))
+
+    def test_recent_predecessor_allows_early_signup(self):
+        self.assertTrue(self.course.is_user_eligible_for_early_signup(self.user))
+
+    def test_closed_course_is_not_recommended(self):
+        self.offering.active = False
+        self.offering.save()
+
+        self.assertEqual(self.recommended(), [])
+
+    def test_signing_up_settles_parallel_courses_of_the_type(self):
+        self.create_course(self.offering, self.salsa4)
+        self.subscribe(self.course, SubscribeState.NEW)
+
+        self.assertEqual(self.recommended(), [])
+
+    def test_attended_type_is_only_repeated_if_its_own_predecessor(self):
+        self.subscribe(self.create_course(self.past_offering, self.salsa4))
+
+        self.assertEqual(self.recommended(), [])
+
+        self.salsa4.predecessors.add(self.salsa4)
+
+        self.assertEqual(self.recommended(), [self.course])
+
+    def recommend_training(self, requires_completion=False):
+        self.course.delete()
+        training = self.create_type("Training")
+        CourseTypeRecommendation.objects.create(
+            course_type=training,
+            participant_of=self.salsa3,
+            requires_completion=requires_completion,
+        )
+        return training
+
+    def attend_alongside_next_offering(self):
+        self.attended.course.offering = self.offering
+        self.attended.course.save()
+
+    def test_companion_is_recommended_alongside_the_course(self):
+        training = self.create_course(self.offering, self.recommend_training())
+        self.attend_alongside_next_offering()
+
+        self.assertEqual(self.recommended(), [training])
+        self.assertFalse(training.is_user_eligible_for_early_signup(self.user))
+
+    def test_companion_requiring_completion_waits_for_the_course_to_end(self):
+        training_type = self.recommend_training(requires_completion=True)
+        training = self.create_course(self.offering, training_type)
+
+        self.assertEqual(self.recommended(), [training])
+
+        self.attend_alongside_next_offering()
+
+        self.assertEqual(self.recommended(), [])
+
+    def test_predecessor_which_is_also_recommending_allows_overlap(self):
+        CourseTypeRecommendation.objects.create(
+            course_type=self.salsa4, participant_of=self.salsa3
+        )
+        self.attend_alongside_next_offering()
+
+        self.assertEqual(self.recommended(), [self.course])
+        self.assertFalse(self.course.is_user_eligible_for_early_signup(self.user))
+
+    def test_only_the_next_companion_session_is_shown_on_top(self):
+        training_type = self.recommend_training()
+        later_offering = self.create_offering("Later", start_in_days=30, active=True)
+        later = self.create_course(later_offering, training_type)
+        sooner = self.create_course(self.offering, training_type)
+        self.subscribe(self.create_course(self.past_offering, training_type))
+        sections = [{"courses": [later, sooner]}]
+
+        section = recommended_section(self.user, sections)
+
+        self.assertEqual(section["courses"], [sooner])
+        self.assertTrue(later.is_recommended)
+
+    def test_offering_page_lists_recommendation(self):
+        user_logged_in.disconnect(UserProfile.set_language)
+        self.addCleanup(user_logged_in.connect, UserProfile.set_language)
+        with translation.override("en"):
+            url = reverse("courses:offering_by_id", args=[self.offering.pk])
+
+        self.assertNotContains(self.client.get(url), "Recommended for you")
+
+        self.client.force_login(self.user)
+        response = self.client.get(url)
+        self.assertContains(response, "Recommended for you")
+        # Top block and regular list, each as table row and as mobile entry
+        self.assertContains(response, 'aria-label="Recommended for you"', count=4)
+
+    def test_course_list_plugin_shows_the_users_subscription_status(self):
+        self.subscribe(self.course, SubscribeState.NEW)
+        plugin = add_plugin(
+            Placeholder.objects.create(slot="main_content"), "CourseListPlugin", "en"
+        )
+        request = RequestFactory().get("/en/")
+        request.user = self.user
+        request.session = {}
+        request.LANGUAGE_CODE = "en"
+
+        with translation.override("en"):
+            html = ContentRenderer(request).render_plugin(
+                plugin, SekizaiContext({"request": request})
+            )
+
+        self.assertIn("Subscription received", html)
+
+    def test_course_list_does_not_share_recommendations_between_users(self):
+        user_logged_in.disconnect(UserProfile.set_language)
+        self.addCleanup(user_logged_in.connect, UserProfile.set_language)
+        with translation.override("en"):
+            url = reverse("courses:list")
+
+        later = self.create_offering("Later", start_in_days=30, active=True)
+        self.create_course(later, self.salsa4)
+
+        self.client.force_login(self.user)
+        # One block for all offerings
+        self.assertContains(self.client.get(url), 'id="recommended-courses"', count=1)
+
+        self.client.force_login(
+            User.objects.create_user(username="other", email="o@x.ch")
+        )
+        self.assertNotContains(self.client.get(url), "Recommended for you")

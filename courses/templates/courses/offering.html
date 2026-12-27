@@ -11,6 +11,9 @@
 
 {% block main_content %}
     <div class="container">
+        {% if recommended.courses %}
+            {% include "courses/snippets/offering_components/offering_recommended_courses.html" with hide_subscription_status=True %}
+        {% endif %}
         {% include "courses/snippets/offering_components/offering.html" with hide_subscription_status=True %}
     </div>
 {% endblock main_content %}

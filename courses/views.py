@@ -9,8 +9,8 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
+from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.auth.views import redirect_to_login
-from django.contrib.auth.models import User
 from django.contrib.sites.shortcuts import get_current_site
 from django.contrib.syndication.views import add_domain
 from django.core.cache import cache
@@ -58,6 +58,7 @@ from .services.data.teachers_overview import (
     get_teacher_lessons_data,
     get_teachers_overview_data,
 )
+from .services.recommendations import recommended_section
 from .utils import course_filter
 
 log = logging.getLogger("tq")
@@ -76,7 +77,14 @@ def course_list(
         style_name=style_name,
         show_preview=show_preview,
     )
+    context = add_recommendations(context, request.user)
     return render(request, template_name, context)
+
+
+def add_recommendations(context: dict, user: User | AnonymousUser) -> dict:
+    """Kept apart from course_list_context, which is cached for all users"""
+    sections = [s for o in context["offerings"] for s in o["sections"]]
+    return {**context, "recommended": recommended_section(user, sections)}
 
 
 def course_list_context(
@@ -148,6 +156,7 @@ def offering_by_id(request: HttpRequest, offering_id: int) -> HttpResponse:
     context = {
         "offering": offering,
         "sections": sections,
+        "recommended": recommended_section(request.user, sections),
         "limit_per_section": sum(len(section["courses"]) for section in sections),
     }
     return render(request, template_name, context)

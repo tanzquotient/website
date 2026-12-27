@@ -789,25 +789,32 @@ class Course(TranslatableModel):
 
         return self.is_active() or self.is_early_signup_enabled()
 
+    def follows_recently(self, previous: Course) -> bool:
+        """
+        Whether the previous course ends before this one starts,
+        but not longer ago than the offering allows for early sign-up.
+        """
+        ends_before = previous.get_last_lesson_date() < self.get_first_lesson_date()
+        return ends_before and self._is_recent(previous)
+
+    def accompanies_or_follows_recently(self, previous: Course) -> bool:
+        """Like follows_recently, but the two courses may also overlap."""
+        has_started = previous.get_first_lesson_date() <= self.get_last_lesson_date()
+        return has_started and self._is_recent(previous)
+
+    def _is_recent(self, previous: Course) -> bool:
+        gap = self.get_first_lesson_date() - previous.get_last_lesson_date()
+        return gap < timedelta(days=self.offering.early_signup_max_days)
+
     def is_user_eligible_for_early_signup(self, user: User) -> bool:
         if not self.type.predecessors.exists():
             return False
 
-        predecessor_subscribes = (
-            user.subscriptions.accepted()
-            .filter(course__type__in=self.type.predecessors.all())
-            .all()
-            .order_by("-course__offering__period__date_to")
+        predecessor_subscribes = user.subscriptions.accepted().filter(
+            course__type__in=self.type.predecessors.all()
         )
 
-        for s in predecessor_subscribes:
-            if (
-                self.get_first_lesson_date() - s.course.get_last_lesson_date()
-                < timedelta(days=self.offering.early_signup_max_days)
-            ):
-                return True
-
-        return False
+        return any(self.follows_recently(s.course) for s in predecessor_subscribes)
 
     def information_for_participants(self) -> str:
         return (

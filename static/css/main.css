@@ -154,3 +154,16 @@ textarea:user-invalid {
 .table-striped.sortable > tbody > tr:nth-child(odd of :not([hidden])) > * {
     --bs-table-bg-type: var(--bs-table-striped-bg);
 }
+
+/* Star of courses recommended to the user */
+.recommended-marker {
+    color: #d39e00;
+}
+
+[data-bs-toggle="collapse"] > .collapse-chevron {
+    transition: transform 0.2s;
+}
+
+[data-bs-toggle="collapse"][aria-expanded="false"] > .collapse-chevron {
+    transform: rotate(-90deg);
+}

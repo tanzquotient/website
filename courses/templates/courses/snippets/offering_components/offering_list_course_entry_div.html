@@ -6,6 +6,9 @@
 
     <div style="display: grid; grid-template-columns: 1fr auto;">
         <div class="mb-0">
+            {% if item.is_recommended %}
+                {% include "courses/snippets/offering_components/recommended_marker.html" only %}
+            {% endif %}
             <strong class="list-group-item-heading"> {{ item.type.title }} </strong>
         </div>
 
