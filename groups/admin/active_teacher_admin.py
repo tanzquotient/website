@@ -1,12 +1,13 @@
 from django.contrib import admin, messages
 from django.utils.translation import gettext_lazy as _
 
+from groups.admin.tq_user_admin import UserFullNameAdminMixin
 from groups.models import ActiveTeacher
 from groups.services.active_teachers import add_manually, remove_members
 
 
 @admin.register(ActiveTeacher)
-class ActiveTeacherAdmin(admin.ModelAdmin):
+class ActiveTeacherAdmin(UserFullNameAdminMixin, admin.ModelAdmin):
     list_display = ["name", "email", "last_login", "added"]
     search_fields = ["user__first_name", "user__last_name", "user__email"]
     list_select_related = ["user", "manually_added_by"]

@@ -642,7 +642,10 @@ def offering_emaillist(modeladmin, request, queryset):
     )
 
 
+@admin.action(permissions=["change"])
 def make_inactive(modeladmin, request, queryset):
+    if not request.user.is_superuser:
+        queryset = queryset.exclude(is_superuser=True)
     for user in queryset:
         user.is_active = False
         user.save()
@@ -651,7 +654,7 @@ def make_inactive(modeladmin, request, queryset):
     )
 
 
-@admin.action(description="Grant student status", permissions=["change"])
+@admin.action(description="Grant student status", permissions=["grant_student_status"])
 def grant_student_validity(modeladmin, request, queryset):
     form = None
 

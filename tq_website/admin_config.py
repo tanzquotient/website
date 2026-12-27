@@ -4,6 +4,8 @@ from django.contrib.admin.views.autocomplete import AutocompleteJsonView
 from django.contrib.auth import get_user_model
 from django.shortcuts import redirect
 
+from tq_website.user_label import user_label
+
 
 class FullNameAutocompleteJsonView(AutocompleteJsonView):
     def serialize_result(self, obj, to_field_name):
@@ -12,7 +14,7 @@ class FullNameAutocompleteJsonView(AutocompleteJsonView):
         if isinstance(obj, User):
             return {
                 "id": str(getattr(obj, to_field_name)),
-                "text": obj.get_full_name() or obj.get_username(),
+                "text": user_label(obj),
             }
 
         return super().serialize_result(obj, to_field_name)

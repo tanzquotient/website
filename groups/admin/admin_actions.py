@@ -1,14 +1,14 @@
+from django.contrib import admin
+
 from groups.services import duplicate_groups as service_duplicate_groups
 from groups.services import update_groups as service_update_groups
 
 
-def update_groups(admin, request, queryset):
+@admin.action(description="Update groups", permissions=["change"])
+def update_groups(modeladmin, request, queryset):
     service_update_groups(queryset=queryset)
 
 
-def duplicate_groups(admin, request, queryset):
+@admin.action(description="Duplicate groups", permissions=["add"])
+def duplicate_groups(modeladmin, request, queryset):
     service_duplicate_groups(queryset=queryset)
-
-
-update_groups.short_description = "Update groups"
-duplicate_groups.short_description = "Duplicate groups"

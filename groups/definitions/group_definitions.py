@@ -24,3 +24,12 @@ class GroupDefinitions:
         GET_INVOLVED,
         VSETH_FINANCE,
     ]
+
+    @classmethod
+    def automatic_names(cls) -> set[str]:
+        """Groups whose members are set by a group update, not by hand."""
+        return {
+            definition.name
+            for definition in cls.DEFINITIONS
+            if not definition.is_manual()
+        } | {cls.ACTIVE_TEACHERS.name}
