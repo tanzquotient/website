@@ -73,6 +73,7 @@ def subscription_payment_view(request: HttpRequest, usi: str):
         "voucher_for_remainder": voucher_for_remainder,
         "voucher_applied": voucher_applied,
         "payment_account": settings.PAYMENT_ACCOUNT["default"],
+        "finance_email": settings.EMAIL_ADDRESS_FINANCES,
         "payrexx_card_amount": card_gross,
         "payrexx_card_fee": card_gross - net,
         "payrexx_twint_amount": twint_gross,

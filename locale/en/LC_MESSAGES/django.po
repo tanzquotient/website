@@ -3839,14 +3839,15 @@ msgid "Card / TWINT"
 msgstr "Card / TWINT"
 
 #: payment/templates/payment/subscription/snippets/payment_options.html:41
+#, python-format
 msgid ""
-"We're introducing card and TWINT payments step by step, so for now they're "
-"only available for part of our offer. Thank you for your patience until the "
-"full release!"
+"Card and TWINT payments are in beta testing. If you run into any problems, "
+"please write to us at <a href=\"mailto:%(email)s\" class=\"alert-"
+"link\">%(email)s</a>."
 msgstr ""
-"We're introducing card and TWINT payments step by step, so for now they're "
-"only available for part of our offer. Thank you for your patience until the "
-"full release!"
+"Card and TWINT payments are in beta testing. If you run into any problems, "
+"please write to us at <a href=\"mailto:%(email)s\" class=\"alert-"
+"link\">%(email)s</a>."
 
 #: payment/templates/payment/subscription/snippets/payment_options.html:48
 msgid "TWINT"

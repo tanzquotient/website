@@ -31,14 +31,18 @@
   <div class="accordion-item">
     <h2 class="accordion-header">
       <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#payrexxCollapse" aria-expanded="false" aria-controls="payrexxCollapse">
-        <span class="badge text-bg-success me-2">NEW</span><i class="bi bi-credit-card-fill"></i>&nbsp;{% trans "Card / TWINT" %}
+        <span class="badge text-bg-warning me-2">BETA</span><i class="bi bi-credit-card-fill"></i>&nbsp;{% trans "Card / TWINT" %}
       </button>
     </h2>
     <div id="payrexxCollapse" class="accordion-collapse collapse" data-bs-parent="#paymentOptionsAccordion">
       <div class="accordion-body">
         <div class="alert alert-info d-flex gap-2" role="status">
           <i class="bi bi-info-circle-fill"></i>
-          <div>{% trans "We're introducing card and TWINT payments step by step, so for now they're only available for part of our offer. Thank you for your patience until the full release!" %}</div>
+          <div>
+            {% blocktrans with email=finance_email trimmed %}
+              Card and TWINT payments are in beta testing. If you run into any problems, please write to us at <a href="mailto:{{ email }}" class="alert-link">{{ email }}</a>.
+            {% endblocktrans %}
+          </div>
         </div>
         <div class="row g-3">
           {# TWINT — lower fee #}

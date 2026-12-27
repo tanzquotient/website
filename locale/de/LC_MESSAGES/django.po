@@ -3878,14 +3878,15 @@ msgid "Card / TWINT"
 msgstr "Karte / TWINT"
 
 #: payment/templates/payment/subscription/snippets/payment_options.html:41
+#, python-format
 msgid ""
-"We're introducing card and TWINT payments step by step, so for now they're "
-"only available for part of our offer. Thank you for your patience until the "
-"full release!"
+"Card and TWINT payments are in beta testing. If you run into any problems, "
+"please write to us at <a href=\"mailto:%(email)s\" class=\"alert-"
+"link\">%(email)s</a>."
 msgstr ""
-"Wir führen die Zahlung mit Karte und TWINT schrittweise ein, daher ist sie "
-"vorerst nur für einen Teil unseres Angebots verfügbar. Danke für deine "
-"Geduld bis zur vollständigen Einführung!"
+"Die Zahlung mit Karte und TWINT befindet sich in der Testphase (Beta). Falls"
+" Probleme auftreten, schreib uns bitte an <a href=\"mailto:%(email)s\" "
+"class=\"alert-link\">%(email)s</a>."
 
 #: payment/templates/payment/subscription/snippets/payment_options.html:48
 msgid "TWINT"
