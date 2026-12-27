@@ -41,7 +41,8 @@ def category_detail(request: HttpRequest, category_id: int) -> HttpResponse:
 def archive(request: HttpRequest, year: int | None = None):
     template_name = "events/archive.html"
     today = timezone.now()
-    min_year = Event.objects.filter(published=True).order_by("date").first().date.year
+    first_event = Event.objects.filter(published=True).order_by("date").first()
+    min_year = first_event.date.year if first_event else today.year
     if year is None:
         year = today.year
     else:

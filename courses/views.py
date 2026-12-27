@@ -7,7 +7,7 @@ from functools import wraps
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import update_session_auth_hash
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.forms import PasswordChangeForm, SetPasswordForm
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.auth.views import redirect_to_login
@@ -34,12 +34,11 @@ from courses.forms import UserEditForm, create_initial_from_user
 from courses.models.choices import SubscribeState
 from courses.utils import find_duplicate_users, merge_duplicate_users
 from events.models import Event as EventModel
+from payment.permissions import can_view_finance_data
 from tq_website import settings
 from utils import export
 from utils.plots import plot_figure
 from utils.tables.table_view_or_export import table_view_or_export
-
-from payment.permissions import can_view_finance_data
 
 from . import figures, services
 from .forms.subscribe_form import SubscribeForm
@@ -402,6 +401,7 @@ def confirmation_check(request: HttpRequest) -> HttpResponse:
 
 
 @staff_member_required
+@permission_required("auth.delete_user", raise_exception=True)
 def duplicate_users(request: HttpRequest) -> HttpResponse:
     template_name = "courses/duplicate_users.html"
     context = {}
@@ -822,13 +822,16 @@ def cancel_subscription_from_waiting_list(
     subscribe: Subscribe = get_object_or_404(
         Subscribe, id=subscription_id, user=request.user
     )
-    assert subscribe.state == SubscribeState.WAITING_LIST
+    # e.g. an old tab, after the place was given or the sign-up cancelled
+    if subscribe.state != SubscribeState.WAITING_LIST:
+        return redirect("user_courses")
 
     subscriptions_to_reject = [subscribe]
 
     if subscribe.is_couple():
         partner_subscribe = subscribe.get_partner_subscription()
-        assert partner_subscribe.state == SubscribeState.WAITING_LIST
+        if partner_subscribe.state != SubscribeState.WAITING_LIST:
+            return redirect("user_courses")
         subscriptions_to_reject.append(partner_subscribe)
 
     reject_subscriptions(

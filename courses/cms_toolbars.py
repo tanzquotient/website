@@ -40,7 +40,8 @@ class CoursesToolbar(CMSToolbar):
             menu.add_sideframe_item(_("Rooms"), url=url)
 
         menu = self.toolbar.get_or_create_menu("tools", _("Tools"))
-        url = reverse("duplicate_users")
-        menu.add_modal_item(_("Merge duplicate users"), url=url)
+        if self.request.user.has_perm("auth.delete_user"):
+            url = reverse("duplicate_users")
+            menu.add_modal_item(_("Merge duplicate users"), url=url)
         url = reverse("confirmation_check")
         menu.add_modal_item(_("Check confirmations"), url=url)

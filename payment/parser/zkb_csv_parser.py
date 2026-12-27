@@ -9,6 +9,22 @@ from payment.models.choices import CreditDebit, FinanceFileType
 
 
 class ZkbCsvParser:
+    COLUMNS = (
+        "Datum",
+        "ZKB-Referenz",
+        "Zahlungszweck",
+        "Buchungstext",
+        "Details",
+        "Gutschrift CHF",
+        "Belastung CHF",
+    )
+
+    @staticmethod
+    def missing_columns(content: bytes) -> list[str]:
+        text = StringIO(codecs.decode(content, "utf-8-sig"))
+        header = csv.DictReader(text, delimiter=";").fieldnames or []
+        return [column for column in ZkbCsvParser.COLUMNS if column not in header]
+
     @staticmethod
     def parse_files_and_save_payments() -> list[Payment]:
         payments: list[Payment] = []

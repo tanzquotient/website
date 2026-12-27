@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 import reversion
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -44,9 +46,10 @@ def voucher_generation_view(request: HttpRequest) -> HttpResponse:
                         )
 
             base_url = reverse("admin:courses_voucher_changelist")
-            redirect_url = f"{base_url}?issued_when=today"
+            query = {"issued_when": "today"}
             if comment:
-                redirect_url += f"&q={comment}"
+                query["q"] = comment
+            redirect_url = f"{base_url}?{urlencode(query)}"
             messages.info(
                 request,
                 ("Filtering for generated vouchers, based on issue date and comment."),

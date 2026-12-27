@@ -560,3 +560,12 @@ def show_restricted_room_access_code_alert(
         return user.is_staff
 
     return False
+
+
+@register.simple_tag
+def can_manage_course(user: User, course: Course) -> bool:
+    """Same rule as the TeacherOfCourseOnly views"""
+    return (
+        user.has_perm("courses.change_subscribe")
+        or user.teaching_courses.filter(course=course).exists()
+    )

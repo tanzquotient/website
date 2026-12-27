@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError
 from django.db.models import BooleanField, CharField, DateTimeField, FileField, Model
 
 from payment.models.choices import FinanceFileType
@@ -14,6 +15,26 @@ class FinanceFile(Model):
     )
     processed = BooleanField(default=False)
     created_at = DateTimeField(auto_now_add=True)
+
+    def clean(self) -> None:
+        super().clean()
+        if self.type != FinanceFileType.ZKB_CSV or self.processed or not self.file:
+            return
+
+        from payment.parser import ZkbCsvParser
+
+        content = self.file.read()
+        self.file.seek(0)
+        try:
+            missing = ZkbCsvParser.missing_columns(content)
+        except UnicodeDecodeError:
+            raise ValidationError(
+                {"file": "The file is not a UTF-8 CSV file."}
+            ) from None
+        if missing:
+            raise ValidationError(
+                {"file": f"Not a ZKB CSV export, missing: {', '.join(missing)}"}
+            )
 
     def save(self, *args, **kwargs) -> None:
         super().save(*args, **kwargs)

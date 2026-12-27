@@ -28,6 +28,7 @@ def switch_out_partner(
     should_confirm = confirmed_sub.state in (
         SubscribeState.CONFIRMED,
         SubscribeState.PAID,
+        SubscribeState.COMPLETED,
     )
 
     if new_sub.state == SubscribeState.WAITING_LIST:

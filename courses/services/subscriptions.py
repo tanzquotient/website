@@ -61,7 +61,7 @@ def subscribe(course: Course, user: User, data: dict) -> Subscribe:
         partner_subscription.lead_follow = LeadFollow.partner(
             user_subscription.lead_follow
         )
-        partner_subscription.experience = user_subscription.partner
+        partner_subscription.experience = user_subscription.experience
         partner_subscription.comment = user_subscription.comment
 
         # Link subscriptions

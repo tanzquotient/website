@@ -315,21 +315,34 @@ class Course(TranslatableModel):
     def has_free_places_for_followers(self) -> bool:
         return self.has_free_places_for(LeadFollow.FOLLOW)
 
-    def has_free_places_for(self, lead_or_follow) -> bool:
+    def has_free_places_for(
+        self, lead_or_follow, queued_before: datetime | None = None
+    ) -> bool:
         course_subscriptions = list(self.subscriptions.all())
 
         if self.max_subscribers is None:
             return True
 
-        free_places = self.get_free_places_count
+        free_places = self.free_places_count(queued_before)
         if free_places == 0:
             return False
 
         if not self.type.couple_course:
-            return self.has_free_places()
+            return True
 
         matched_subscribes_per_preference = (
-            len([s for s in course_subscriptions if s.is_active() and s.is_matched()])
+            len(
+                [
+                    s
+                    for s in course_subscriptions
+                    if s.is_matched()
+                    and (
+                        queued_before is None
+                        or s.is_admitted()
+                        or s.date < queued_before
+                    )
+                ]
+            )
             / 2
         )
         single_subscribes_lead = len(
@@ -413,6 +426,13 @@ class Course(TranslatableModel):
 
     @cached_property
     def get_free_places_count(self) -> int | None:
+        return self.free_places_count()
+
+    def free_places_count(self, queued_before: datetime | None = None) -> int | None:
+        """
+        Waiting couples hold a place so that later sign-ups cannot overtake them.
+        queued_before: ignore the couples that signed up at or after this time.
+        """
         # No maximum => free places is not defined
         if self.max_subscribers is None:
             return None
@@ -424,7 +444,9 @@ class Course(TranslatableModel):
             [
                 s
                 for s in self.subscriptions.all()
-                if s.is_matched() and s.is_waiting_list()
+                if s.is_matched()
+                and s.is_waiting_list()
+                and (queued_before is None or s.date < queued_before)
             ]
         )
 
@@ -530,7 +552,7 @@ class Course(TranslatableModel):
                 not self.type.couple_course
                 or s.matching_state not in MatchingState.MATCHED_STATES
             ):
-                s.assign_state()
+                s.assign_state(queued_before=s.date)
                 if s.state != SubscribeState.WAITING_LIST:
                     with reversion.create_revision():
                         s.save()
@@ -540,9 +562,10 @@ class Course(TranslatableModel):
                 # check that both the current subscribe
                 # and the partner can leave the
                 # waiting list, otherwise stop
-                if (
-                    self.has_free_places_for_leaders
-                    and self.has_free_places_for_followers
+                free_places = self.free_places_count(queued_before=s.date)
+                if (free_places is None or free_places >= 2) and all(
+                    self.has_free_places_for(role, queued_before=s.date)
+                    for role in [LeadFollow.LEAD, LeadFollow.FOLLOW]
                 ):
                     with reversion.create_revision():
                         s.state = SubscribeState.NEW

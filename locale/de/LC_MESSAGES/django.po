@@ -61,7 +61,7 @@ msgstr ""
 
 #: courses/admin_forms/reject_form.py:10
 msgid "Select Reason"
-msgstr "Kurs auswählen"
+msgstr "Grund auswählen"
 
 #: courses/admin_forms/reject_form.py:13
 msgid "Inform subscriber about cancellation"

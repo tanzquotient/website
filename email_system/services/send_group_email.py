@@ -23,6 +23,7 @@ def send_scheduled_group_emails() -> str:
         GroupEmail.objects.select_for_update()
         .exclude(schedule_send=None)
         .filter(schedule_send__lte=timezone.now())
+        .exclude(target_group=None)
     )
     with transaction.atomic():
         for group_email in group_emails_to_send:

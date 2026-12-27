@@ -1,4 +1,5 @@
 from django.contrib.auth.models import Group
+from django.core.exceptions import ValidationError
 from django.db.models import (
     SET_NULL,
     BooleanField,
@@ -54,6 +55,13 @@ class GroupEmail(TranslatableModel):
             verbose_name=_("Message"), blank=False, help_text=_("Content of the email")
         ),
     )
+
+    def clean(self) -> None:
+        super().clean()
+        if self.schedule_send and not self.target_group_id:
+            raise ValidationError(
+                {"target_group": _("A scheduled email needs a target group.")}
+            )
 
     def is_dispatched(self) -> bool:
         return self.generated_emails.exists()

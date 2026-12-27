@@ -28,7 +28,7 @@ def stacked_bar_chart(labels: list[str], data: list[DataSeries]) -> Figure:
             for index, data_series in enumerate(data)
         ],
         layout=Layout(
-            height=len(labels) * 25,
+            height=max(len(labels) * 25, 100),
             margin={"l": 0, "r": 0, "t": 0, "b": 0, "pad": 10},
             hovermode="y",
             barmode="stack",

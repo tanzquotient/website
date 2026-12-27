@@ -5,9 +5,11 @@
     {% for partner in partners %}
         <div class="col-xs-12 col-sm-6 col-lg-4 col-xl-3">
             <div class="card mb-4">
-                <a  href="{{ partner.url }}">
-                    <img class="card-img-top" src="{{ partner.image.url }}"  alt="{{ partner.name }}"/>
-                </a>
+                {% if partner.image %}
+                    <a  href="{{ partner.url }}">
+                        <img class="card-img-top" src="{{ partner.image.url }}"  alt="{{ partner.name }}"/>
+                    </a>
+                {% endif %}
                 <div class="card-body">
                     <h5 class="card-title">{{ partner.name }}</h5>
                     <div class="card-text">

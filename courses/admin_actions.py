@@ -326,15 +326,17 @@ def switch_out_partner(modeladmin, request, queryset):
     confirmed_sub = None
     new_sub = None
     for s in queryset.select_related("course", "course__type"):
+        # confirmed registrations of free courses are completed right away
+        free = s.state == SubscribeState.COMPLETED and not s.get_price_to_pay()
         if (
-            s.state
+            free
+            or s.state
             in (
                 SubscribeState.NEW,
                 SubscribeState.CONFIRMED,
                 SubscribeState.PAID,
             )
-            and s.matching_state in MatchingState.MATCHED_STATES
-        ):
+        ) and s.matching_state in MatchingState.MATCHED_STATES:
             confirmed_sub = s
         elif (
             s.state

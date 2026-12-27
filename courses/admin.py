@@ -16,11 +16,11 @@ from post_office.models import STATUS
 from reversion.admin import VersionAdmin
 from reversion.models import Version
 
-from payment.models import PaymentReminder, SubscriptionPayment
-from payment.permissions import can_view_finance_data
 from courses.admin_forms.voucher_admin_form import VoucherAdminForm
 from courses.filters import *
 from groups.admin.tq_user_admin import UserFullNameAdminMixin
+from payment.models import PaymentReminder, SubscriptionPayment
+from payment.permissions import can_view_finance_data
 from utils import HTMLUtils, TranslationUtils
 
 from .models import Address, CourseTypeRecommendation, Room, StudentValidityGrant
@@ -747,7 +747,7 @@ class SubscribeChangeList(ChangeList):
         for s in self.result_list:
             if s.state in SubscribeState.ACCEPTED_STATES:
                 self.info["accepted"] += 1
-            if s.state == SubscribeState.REJECTED_STATES:
+            if s.state in SubscribeState.REJECTED_STATES:
                 self.info["rejected"] += 1
             if course_consistent:
                 if course is None:
