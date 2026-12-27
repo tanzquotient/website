@@ -19,7 +19,7 @@ from survey.services import send_course_surveys
 
 @shared_task(
     name="custom_post_office_send_queued_emails",
-    ignores_result=True,
+    ignore_result=True,
 )
 def custom_send_queued_emails() -> None:
     send_queued_emails()
