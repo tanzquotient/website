@@ -23,6 +23,7 @@ from .room_access_code_view import RoomAccessCodeView
 from .room_cancellation import RoomCancellation
 from .skill import Skill
 from .skill_dance_level import SkillDanceLevel
+from .student_validity_grant import StudentValidityGrant
 from .style import Style
 from .subscribe import Subscribe
 from .switch_data import SwitchData

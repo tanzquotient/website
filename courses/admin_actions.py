@@ -26,10 +26,12 @@ from .admin_forms import (
     MoveToWaitingListForm,
     RejectForm,
     SendCourseEmailForm,
+    StudentValidityForm,
     SwitchOutForm,
 )
 from .emailcenter import create_course_info
 from .forms import CreateSendVoucherForm, DownloadVouchersForm, SendVoucherEmailForm
+from .services import student_status
 from .services.cache import invalidate_course_list_cache
 
 
@@ -646,6 +648,38 @@ def make_inactive(modeladmin, request, queryset):
         user.save()
     messages.add_message(
         request, messages.SUCCESS, f"Deactivated {queryset.count()} profiles"
+    )
+
+
+@admin.action(description="Grant student status", permissions=["change"])
+def grant_student_validity(modeladmin, request, queryset):
+    form = None
+
+    if "grant" in request.POST:
+        form = StudentValidityForm(request.POST)
+
+        if form.is_valid():
+            count = student_status.grant_student_validity(
+                queryset,
+                form.cleaned_data["valid_until"],
+                form.cleaned_data["motivation"],
+                request.user,
+            )
+            messages.success(
+                request,
+                f"Granted student status until {form.cleaned_data['valid_until']} "
+                f"to {count} users",
+            )
+            return HttpResponseRedirect(request.get_full_path())
+
+    if not form:
+        selected_action = map(str, queryset.values_list("id", flat=True))
+        form = StudentValidityForm(initial={"_selected_action": selected_action})
+
+    return render(
+        request,
+        "courses/auth/action_grant_student_validity.html",
+        {"users": queryset, "form": form},
     )
 
 

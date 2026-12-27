@@ -9,8 +9,8 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from hijack.contrib.admin import HijackUserAdminMixin
 
-from courses.admin_actions import make_inactive
-from courses.models import Subscribe, UserProfile
+from courses.admin_actions import grant_student_validity, make_inactive
+from courses.models import StudentValidityGrant, Subscribe, UserProfile
 
 
 class UserFullNameChoiceField(forms.ModelChoiceField):
@@ -57,17 +57,33 @@ class SubscribeInlineForUser(admin.TabularInline):
 class UserProfileInline(admin.StackedInline):
     model = UserProfile
     can_delete = False
-    readonly_fields = ["address", "bank_account"]
+    # Set through edu-ID or the grant_student_validity action, which logs it.
+    readonly_fields = ["address", "bank_account", "student_validity"]
+
+
+class StudentValidityGrantInline(admin.TabularInline):
+    model = StudentValidityGrant
+    fk_name = "user"
+    extra = 0
+    can_delete = False
+    fields = readonly_fields = ["valid_until", "motivation", "issued_by", "issued_at"]
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 class TQUserAdmin(HijackUserAdminMixin, UserAdmin):
     list_display = ("id",) + UserAdmin.list_display + ("is_active",)
-    inlines = list(UserAdmin.inlines) + [UserProfileInline, SubscribeInlineForUser]
+    inlines = list(UserAdmin.inlines) + [
+        UserProfileInline,
+        StudentValidityGrantInline,
+        SubscribeInlineForUser,
+    ]
     list_filter = UserAdmin.list_filter + (
         "profile__newsletter",
         "profile__get_involved",
     )
-    actions = [make_inactive] + list(UserAdmin.actions)
+    actions = [make_inactive, grant_student_validity] + list(UserAdmin.actions)
 
     def get_hijack_user(self, instance) -> User:
         return instance

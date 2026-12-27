@@ -21,7 +21,7 @@ from courses.filters import *
 from groups.admin.tq_user_admin import UserFullNameAdminMixin
 from utils import HTMLUtils, TranslationUtils
 
-from .models import Address, Room
+from .models import Address, Room, StudentValidityGrant
 
 
 class RoomAdminForm(TranslatableModelForm):
@@ -1155,3 +1155,18 @@ class BankAccountAdmin(admin.ModelAdmin):
     @staticmethod
     def user(account: BankAccount) -> str:
         return account.user_profile.user.get_full_name()
+
+
+@admin.register(StudentValidityGrant)
+class StudentValidityGrantAdmin(admin.ModelAdmin):
+    list_display = ["user", "valid_until", "issued_by", "issued_at"]
+    search_fields = ["user__first_name", "user__last_name", "user__email"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

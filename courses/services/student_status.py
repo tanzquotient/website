@@ -2,16 +2,37 @@ import logging
 from datetime import date, timedelta
 
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.db import transaction
+from django.db.models import QuerySet
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import override
 from post_office.models import EmailTemplate
 
-from courses.models import UserProfile
+from courses.models import StudentValidityGrant, UserProfile
 from courses.models.user_profile import EDU_ID_RENEWAL_WINDOW
 from email_system.services import send_all_emails
 
 log = logging.getLogger("tq")
+
+
+@transaction.atomic
+def grant_student_validity(
+    users: QuerySet[User], valid_until: date, motivation: str, issued_by: User
+) -> int:
+    """Set the student validity of users with a profile and log who did it and why."""
+    profiles = UserProfile.objects.filter(user__in=users)
+    StudentValidityGrant.objects.bulk_create(
+        StudentValidityGrant(
+            user_id=profile.user_id,
+            valid_until=valid_until,
+            motivation=motivation,
+            issued_by=issued_by,
+        )
+        for profile in profiles
+    )
+    return profiles.update(student_validity=valid_until)
 
 
 def send_student_status_expiring_emails() -> None:

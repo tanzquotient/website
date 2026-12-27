@@ -1,5 +1,6 @@
-"""Tests of the Switch edu-ID integration (tq_website/views/oidc.py and
-courses/services/edu_id.py), with the requests to Switch edu-ID mocked."""
+"""Tests of the student status: the Switch edu-ID integration
+(tq_website/views/oidc.py and courses/services/edu_id.py), with the requests to
+Switch edu-ID mocked, and the validity granted manually by staff."""
 
 import base64
 import json
@@ -11,7 +12,7 @@ from unittest import mock
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.contrib.messages import get_messages
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
@@ -19,7 +20,7 @@ from django.urls import reverse
 from django.utils import timezone
 from post_office.models import EmailTemplate
 
-from courses.models import SwitchData
+from courses.models import StudentValidityGrant, SwitchData
 from courses.models.user_profile import EDU_ID_STUDENT_VALIDITY
 from courses.services import edu_id, student_status
 from tq_website.views import oidc
@@ -555,3 +556,77 @@ class StudentStatusEmailTests(TestCase):
             self.assertEqual(
                 [e["to"] for e in send.call_args.args[0]], ["expired@example.com"]
             )
+
+
+class GrantStudentValidityTests(EduIdTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.admin = self.create_user("admin", "admin@example.com", is_superuser=True)
+        self.user = User.objects.create_user("ann", "ann@example.com", "pw")
+        self.sign_in("admin@example.com")
+        self.url = reverse("admin:auth_user_changelist")
+
+    def post(self, valid_until, motivation="Checked legi", grant=True):
+        data = {
+            "action": "grant_student_validity",
+            "_selected_action": [self.user.pk],
+            "valid_until": valid_until,
+            "motivation": motivation,
+        }
+        if grant:
+            data["grant"] = "1"
+        return self.client.post(self.url, data)
+
+    def test_shows_form(self):
+        response = self.post("", grant=False)
+        self.assertContains(response, 'name="motivation"')
+        self.assertFalse(StudentValidityGrant.objects.exists())
+
+    def test_grants_and_logs_issuer(self):
+        valid_until = timezone.localdate() + timedelta(days=30)
+        response = self.post(valid_until.isoformat())
+        self.assertEqual(response.status_code, 302)
+        self.user.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.student_validity, valid_until)
+        grant = StudentValidityGrant.objects.get()
+        self.assertEqual(
+            (grant.user, grant.valid_until, grant.motivation, grant.issued_by),
+            (self.user, valid_until, "Checked legi", self.admin),
+        )
+        change_page = self.client.get(
+            reverse("admin:auth_user_change", args=[self.user.pk])
+        )
+        self.assertContains(change_page, "Checked legi")
+        delete_page = self.client.get(
+            reverse("admin:courses_studentvaliditygrant_delete", args=[grant.pk])
+        )
+        self.assertEqual(delete_page.status_code, 403)
+        grant_page = self.client.get(
+            reverse("admin:courses_studentvaliditygrant_change", args=[grant.pk])
+        )
+        self.assertContains(grant_page, "Checked legi")
+        self.assertNotContains(grant_page, 'name="_save"')
+        self.assertNotContains(change_page, 'name="profile-0-student_validity"')
+
+    def test_rejects_invalid_input(self):
+        today = timezone.localdate()
+        for valid_until, motivation in [
+            (today + EDU_ID_STUDENT_VALIDITY + timedelta(days=1), "Checked legi"),
+            (today - timedelta(days=1), "Checked legi"),
+            (today + timedelta(days=30), ""),
+        ]:
+            with self.subTest(valid_until=valid_until, motivation=motivation):
+                response = self.post(valid_until.isoformat(), motivation)
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.context["form"].errors)
+        self.assertFalse(StudentValidityGrant.objects.exists())
+        self.user.profile.refresh_from_db()
+        self.assertIsNone(self.user.profile.student_validity)
+
+    def test_requires_change_permission(self):
+        viewer = self.create_user("viewer", "viewer@example.com")
+        viewer.user_permissions.add(Permission.objects.get(codename="view_user"))
+        self.client.logout()
+        self.sign_in("viewer@example.com")
+        self.post((timezone.localdate() + timedelta(days=30)).isoformat())
+        self.assertFalse(StudentValidityGrant.objects.exists())

@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<p>The student status of the following users will be valid until the chosen date:</p>
+
+<ul>{{ users|unordered_list }}</ul>
+
+<form action="" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="hidden" name="action" value="grant_student_validity" />
+    <input type="submit" name="grant" value="Grant student status" />
+</form>
+
+{% endblock %}
