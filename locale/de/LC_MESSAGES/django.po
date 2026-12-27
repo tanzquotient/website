@@ -3432,6 +3432,10 @@ msgid "Voucher applied"
 msgstr "Gutschein eingelöst"
 
 #: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "We're introducing card and TWINT payments step by step, so for now they're only available for part of our offer. Thank you for your patience until the full release!"
+msgstr "Wir führen die Zahlung mit Karte und TWINT schrittweise ein, daher ist sie vorerst nur für einen Teil unseres Angebots verfügbar. Danke für deine Geduld bis zur vollständigen Einführung!"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
 msgid "Card / TWINT"
 msgstr "Karte / TWINT"
 

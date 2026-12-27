@@ -3396,6 +3396,10 @@ msgid "Voucher applied"
 msgstr "Voucher applied"
 
 #: payment/templates/payment/subscription/snippets/payment_options.html
+msgid "We're introducing card and TWINT payments step by step, so for now they're only available for part of our offer. Thank you for your patience until the full release!"
+msgstr "We're introducing card and TWINT payments step by step, so for now they're only available for part of our offer. Thank you for your patience until the full release!"
+
+#: payment/templates/payment/subscription/snippets/payment_options.html
 msgid "Card / TWINT"
 msgstr "Card / TWINT"
 
