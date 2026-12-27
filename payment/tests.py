@@ -3,6 +3,7 @@ import hmac
 import importlib
 import json
 from datetime import timedelta
+from decimal import Decimal
 from unittest.mock import patch
 
 from django.conf import settings
@@ -344,6 +345,25 @@ class PayrexxTests(PaymentTestCase):
         self.assertEqual(subscription.sum_of_payments(), 80)
         self.assertEqual(subscription.state, SubscribeState.PAID)
         self.assertEqual(subscription.paymentmethod, "twint")
+
+    def test_twint_charge_is_rounded_up_to_5_centimes(self):
+        subscription = self.subscribe("rounded")
+        gross = compute_gross(subscription, "twint")
+        self.assertEqual(gross % Decimal("0.05"), 0)
+        transaction = {
+            "id": 8,
+            "status": "confirmed",
+            "amount": int(gross * 100),
+            "invoice": {"referenceId": subscription.usi},
+            "payment": {"brand": "twint"},
+        }
+
+        with patch("courses.emailcenter.send_online_payment_successful"):
+            process_transaction(transaction)
+
+        payment = Payment.objects.get(transaction_id="8")
+        self.assertEqual(payment.amount_to_reimburse, 0)
+        self.assertEqual(self.reload(subscription).sum_of_payments(), 80)
 
 
 class PayrexxTestCase(PaymentTestCase):

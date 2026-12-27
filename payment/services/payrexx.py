@@ -18,6 +18,8 @@ log = logging.getLogger(__name__)
 
 PAYREXX_API_BASE = "https://api.payrexx.com/v1.16"
 GATEWAY_VALIDITY_MINUTES = 30
+# Payrexx can only refund TWINT amounts in steps of 5 centimes
+TWINT_STEP = Decimal("0.05")
 
 
 def gross_up(net: Decimal, fee_rate: Decimal, fee_flat: Decimal) -> Decimal:
@@ -44,6 +46,14 @@ def net_from_gross(gross: Decimal, method: str) -> Decimal:
     return max(Decimal(0), net.quantize(Decimal("0.01"), ROUND_DOWN))
 
 
+def charge_for(net: Decimal, method: str) -> Decimal:
+    """The amount to charge so that at least `net` can be credited."""
+    gross = gross_up(net, *_fee_config(method))
+    if method == "twint":
+        gross = (gross / TWINT_STEP).to_integral_value(ROUND_UP) * TWINT_STEP
+    return gross
+
+
 def _payment_methods(method: str) -> list[str]:
     if method == "twint":
         return ["twint"]
@@ -52,8 +62,7 @@ def _payment_methods(method: str) -> list[str]:
 
 def compute_gross(subscription, method: str) -> Decimal:
     """Return the gross amount (including fee) for the given payment method."""
-    fee_rate, fee_flat = _fee_config(method)
-    return gross_up(subscription.open_amount(), fee_rate, fee_flat)
+    return charge_for(subscription.open_amount(), method)
 
 
 def create_gateway(

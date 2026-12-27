@@ -17,7 +17,7 @@ from courses.models import Subscribe, SubscribeState
 from courses.models.choices import PaymentMethod
 from payment.models import Payment, PayrexxGateway, SubscriptionPayment
 from payment.models.choices import CreditDebit, State, Type
-from payment.services.payrexx import net_from_gross
+from payment.services.payrexx import charge_for, net_from_gross
 
 log = logging.getLogger(__name__)
 
@@ -134,11 +134,14 @@ def _book_payment(data: dict) -> None:
         and subscription.state in SubscribeState.TO_PAY_STATES
         and currency == "CHF"
     ):
+        open_amount = subscription.open_amount()
         net = net_from_gross(gross, method)
-        credited = min(net, subscription.open_amount())
+        credited = min(net, open_amount)
         # A payment that is not needed at all is returned in full, fee included
         if credited:
-            excess = net - credited
+            # What rounding up the charge added is not the participant's to get back
+            rounded_up = gross <= charge_for(open_amount, method)
+            excess = Decimal(0) if rounded_up else net - credited
 
     comment = None
     if excess:
