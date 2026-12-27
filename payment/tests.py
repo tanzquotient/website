@@ -1,6 +1,12 @@
+import hashlib
+import hmac
+import importlib
+import json
 from datetime import timedelta
 from unittest.mock import patch
 
+from django.conf import settings
+from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.auth.signals import user_logged_in
 from django.core.management import call_command
@@ -12,6 +18,7 @@ from courses.models import (
     Course,
     CourseType,
     Offering,
+    PaymentMethod,
     Period,
     PriceReduction,
     Subscribe,
@@ -25,7 +32,10 @@ from courses.services.subscriptions import confirm_subscription
 from payment.models import Payment, PayrexxGateway, SubscriptionPayment
 from payment.payment_processor import PaymentProcessor
 from payment.services.payrexx import compute_gross
-from payment.services.payrexx_settlement import process_transaction
+from payment.services.payrexx_settlement import (
+    UnusableNotification,
+    process_transaction,
+)
 
 
 # Vouchers render a PDF on creation, which should not end up in the media folder
@@ -334,6 +344,256 @@ class PayrexxTests(PaymentTestCase):
         self.assertEqual(subscription.sum_of_payments(), 80)
         self.assertEqual(subscription.state, SubscribeState.PAID)
         self.assertEqual(subscription.paymentmethod, "twint")
+
+
+class PayrexxTestCase(PaymentTestCase):
+    """A card payment of 81.53 CHF covers the course price of 80 CHF."""
+
+    def setUp(self):
+        super().setUp()
+        mail = patch("courses.emailcenter.send_online_payment_successful")
+        mail.start()
+        self.addCleanup(mail.stop)
+
+    def notification(self, subscription, transaction_id=1, **changes) -> dict:
+        return {
+            "id": transaction_id,
+            "status": "confirmed",
+            "amount": 8153,
+            "invoice": {"referenceId": subscription.usi},
+            "payment": {"brand": "visa"},
+            **changes,
+        }
+
+    def refund(self, subscription, transaction_id, cents, **changes) -> dict:
+        return self.notification(
+            subscription,
+            transaction_id,
+            status="partially-refunded",
+            amount=-cents,
+            originalTransactionId=1,
+            **changes,
+        )
+
+    def post(self, body, key="test-key", signature=None, allow_test=False):
+        body = json.dumps(body).encode()
+        if signature is None:
+            signature = hmac.new(key.encode(), body, hashlib.sha256).hexdigest()
+        config = {
+            **settings.PAYREXX,
+            "webhook_signing_key": "test-key",
+            "allow_test_payments": allow_test,
+        }
+        with self.settings(PAYREXX=config):
+            return self.client.post(
+                reverse("payrexx_webhook"),
+                body,
+                content_type="application/json",
+                headers={"X-Webhook-Signature": signature},
+            )
+
+    def payment(self, transaction_id=1) -> Payment:
+        return Payment.objects.get(transaction_id=str(transaction_id))
+
+
+class PayrexxWebhookTests(PayrexxTestCase):
+    def test_wrong_or_malformed_requests_are_rejected(self):
+        body = {"transaction": self.notification(self.subscribe("signed"))}
+
+        self.assertEqual(self.post(body, key="wrong-key").status_code, 400)
+        self.assertEqual(self.post(body, signature="ä").status_code, 400)
+        self.assertEqual(self.post([body]).status_code, 400)
+        self.assertEqual(self.post({"transaction": "x"}).status_code, 200)
+        self.assertEqual(Payment.objects.count(), 0)
+
+    def test_test_payments_are_only_booked_when_allowed(self):
+        subscription = self.subscribe("test")
+        body = {"transaction": self.notification(subscription, mode="TEST")}
+
+        self.post(body)
+        self.assertEqual(Payment.objects.count(), 0)
+
+        self.post(body, allow_test=True)
+        self.assertEqual(Payment.objects.count(), 1)
+
+    def test_unusable_notifications_are_requested_again(self):
+        subscription = self.subscribe("early")
+        for transaction in (
+            self.refund(subscription, 2, 1000),
+            self.notification(subscription, status="chargeback"),
+            self.notification(subscription, amount=None),
+        ):
+            response = self.post({"transaction": transaction})
+
+            self.assertEqual(response.status_code, 409, transaction)
+        self.assertEqual(Payment.objects.count(), 0)
+
+        # The corrected delivery is not mistaken for a repetition
+        self.post({"transaction": self.notification(subscription)})
+        self.assertEqual(self.reload(subscription).state, SubscribeState.PAID)
+
+
+class PayrexxSettlementTests(PayrexxTestCase):
+    def test_repeated_delivery_is_booked_once(self):
+        subscription = self.subscribe("repeated")
+
+        process_transaction(self.notification(subscription))
+        process_transaction(self.notification(subscription))
+
+        self.assertEqual(Payment.objects.count(), 1)
+        self.assertEqual(self.reload(subscription).sum_of_payments(), 80)
+
+    def test_unneeded_payment_is_returned_with_the_fee(self):
+        paid = self.subscribe("paid", state=SubscribeState.PAID)
+        covered = self.subscribe("covered")
+        covered.price_to_pay = 0
+        covered.save()
+
+        process_transaction(self.notification(paid, 1))
+        process_transaction(self.notification(covered, 2))
+
+        for transaction_id in (1, 2):
+            payment = self.payment(transaction_id)
+            self.assertEqual(str(payment.amount_to_reimburse), "81.53")
+            self.assertEqual(payment.state, "manual")
+
+    def test_refund_lowers_the_amount_paid_and_reopens(self):
+        subscription = self.subscribe("refunded")
+        process_transaction(self.notification(subscription))
+
+        process_transaction(self.refund(subscription, 2, 3000))
+        process_transaction(self.refund(subscription, 2, 3000))
+
+        subscription = self.reload(subscription)
+        self.assertEqual(subscription.sum_of_payments(), 50)
+        self.assertEqual(subscription.state, SubscribeState.CONFIRMED)
+
+    def test_refund_keeps_a_partly_cash_paid_subscription(self):
+        subscription = self.subscribe("cash")
+        process_transaction(self.notification(subscription, amount=5000))
+        subscription.mark_as_paid(PaymentMethod.COURSE)
+
+        process_transaction(self.refund(subscription, 2, 3000))
+
+        self.assertEqual(self.reload(subscription).state, SubscribeState.PAID)
+        self.assertEqual(self.payment().state, "manual")
+
+    def test_each_new_problem_puts_the_payment_back_in_the_queue(self):
+        subscription = self.subscribe("disputed")
+        process_transaction(self.notification(subscription))
+        unexpected = self.notification(subscription, status="refunded", amount=1000)
+        process_transaction(unexpected)
+        Payment.objects.update(state="processed")
+
+        process_transaction(unexpected)
+        self.assertEqual(self.payment().state, "processed")
+
+        process_transaction({**unexpected, "amount": 2000})
+        self.assertEqual(self.payment().state, "manual")
+
+    def test_chargeback_without_reference_is_found_by_subscription(self):
+        subscription = self.subscribe("chargeback")
+        process_transaction(self.notification(subscription))
+
+        process_transaction(
+            self.notification(subscription, 9, status="chargeback", amount=-8153)
+        )
+
+        self.assertEqual(self.payment().state, "manual")
+
+    def test_unknown_dispute_without_subscription_is_unusable(self):
+        transaction = {"id": 9, "status": "disputed"}
+
+        with self.assertRaises(UnusableNotification):
+            process_transaction(transaction)
+
+    def test_balance_check_does_not_turn_the_fee_into_a_reimbursement(self):
+        subscription = self.subscribe("balance")
+        process_transaction(self.notification(subscription))
+        process_transaction(
+            self.notification(subscription, status="disputed"),
+        )
+
+        PaymentProcessor.check_balance(Payment.objects.all())
+
+        self.assertEqual(self.payment().amount_to_reimburse, 0)
+
+    def test_staff_can_correct_the_reimbursement_of_a_payrexx_payment(self):
+        process_transaction(self.notification(self.subscribe("payrexx")))
+        bank = Payment(remittance_user_string="payrexx-typed by the payer")
+        model_admin = admin.site._registry[Payment]
+
+        editable = model_admin.get_readonly_fields(None, self.payment())
+        read_only = model_admin.get_readonly_fields(None, bank)
+
+        self.assertNotIn("amount_to_reimburse", editable)
+        self.assertIn("amount_to_reimburse", read_only)
+
+
+class PayrexxCheckoutTests(PaymentTestCase):
+    def setUp(self):
+        super().setUp()
+        self.course.payrexx_enabled = True
+        self.course.save()
+
+    def checkout(self, subscription):
+        url = reverse("payment:payrexx_gateway", args=[subscription.usi, "card"])
+        # The package exports the view under the name of its module
+        view = importlib.import_module("payment.views.payrexx_gateway_view")
+        created = ("https://example.com/pay", 1, 81.53)
+        with patch.object(view, "create_gateway", return_value=created) as create:
+            return self.client.post(url), create
+
+    def open_payment_page(self, subscription):
+        url = reverse("payment:subscription_payment", args=[subscription.usi])
+        return self.client.get(url, {"payrexx_success": 1})
+
+    def test_checkout_returns_to_the_payment_page_marked_as_successful(self):
+        response, create = self.checkout(self.subscribe("returning"))
+
+        self.assertEqual(response["Location"], "https://example.com/pay")
+        self.assertIn("?payrexx_success=1", create.call_args.kwargs["success_url"])
+        self.assertNotIn("payrexx_success", create.call_args.kwargs["cancel_url"])
+
+    def test_outdated_checkout_button_leads_back_to_the_payment_page(self):
+        covered = self.subscribe("covered")
+        covered.price_to_pay = 0
+        covered.save()
+        for subscription in (self.subscribe("new", state=SubscribeState.NEW), covered):
+            response, create = self.checkout(subscription)
+
+            self.assertIn(subscription.usi, response["Location"])
+            create.assert_not_called()
+
+    def test_no_second_payment_is_offered_while_one_is_processing(self):
+        subscription = self.subscribe("waiting")
+        self.checkout(subscription)
+
+        response = self.open_payment_page(subscription)
+
+        self.assertContains(response, "Your payment is being processed")
+        self.assertNotContains(response, "paymentOptionsAccordion")
+
+    def test_processing_ends_once_the_checkout_is_booked(self):
+        subscription = self.subscribe("underpaid")
+        self.checkout(subscription)
+        PayrexxGateway.objects.update(status=PayrexxGateway.COMPLETED)
+
+        response = self.open_payment_page(subscription)
+
+        self.assertNotContains(response, "Your payment is being processed")
+        self.assertContains(response, "paymentOptionsAccordion")
+
+
+class MarkAsPaidTests(PaymentTestCase):
+    def test_outdated_object_does_not_overwrite_the_payment_method(self):
+        subscription = self.subscribe("stale")
+        outdated = self.reload(subscription)
+        with patch("courses.emailcenter.send_online_payment_successful"):
+            subscription.mark_as_paid(PaymentMethod.CARD)
+
+        self.assertFalse(outdated.mark_as_paid(PaymentMethod.COURSE))
+        self.assertEqual(self.reload(subscription).paymentmethod, "card")
 
 
 class TeacherConfirmationTests(PaymentTestCase):

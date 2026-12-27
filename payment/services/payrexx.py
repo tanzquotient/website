@@ -66,8 +66,7 @@ def create_gateway(
     Raises requests.HTTPError on API failure.
     """
     cfg = settings.PAYREXX
-    fee_rate, fee_flat = _fee_config(method)
-    gross = gross_up(subscription.open_amount(), fee_rate, fee_flat)
+    gross = compute_gross(subscription, method)
 
     payload = {
         "amount": int(gross * 100),  # Payrexx expects cents
@@ -112,4 +111,5 @@ def verify_webhook_signature(body: bytes, signature: str) -> bool:
         log.error("Payrexx webhook: no signing key configured, rejecting")
         return False
     expected = hmac.new(key.encode(), body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature)
+    # Bytes, as compare_digest rejects non-ASCII strings with an error
+    return hmac.compare_digest(expected.encode(), signature.encode())

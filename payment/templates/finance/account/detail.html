@@ -47,6 +47,7 @@
                         <td>{{ p.date|date:'d.m.Y'|localize  }}</td>
                         <td>
                             {{ p.type }}
+                            {% if p.is_payrexx %}<span class="badge text-bg-info">Payrexx</span>{% endif %}
                             <div class="text-muted small" style="max-width: 450px;">
                                 {% if p.name %} <div class="text-truncate">{{ p.name }}</div> {% endif %}
                                 {% if p.address %} <div class="text-truncate">{{ p.address }}</div> {% endif %}

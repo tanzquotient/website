@@ -3418,6 +3418,10 @@ msgid "The online payment could not be started. Please try again later or use an
 msgstr "The online payment could not be started. Please try again later or use another payment method."
 
 #: payment/templates/payment/subscription/index.html
+msgid "Your payment is being processed. Please reload this page in a moment."
+msgstr "Your payment is being processed. Please reload this page in a moment."
+
+#: payment/templates/payment/subscription/index.html
 msgid "Price reduction"
 msgstr "Price reduction"
 

@@ -21,8 +21,6 @@ from payment.services.payrexx import net_from_gross
 
 log = logging.getLogger(__name__)
 
-REFERENCE_PREFIX = "payrexx-"
-
 _FAILED_STATUSES = {
     "cancelled": PayrexxGateway.CANCELLED,
     "declined": PayrexxGateway.FAILED,
@@ -32,6 +30,16 @@ _FAILED_STATUSES = {
 }
 _DISPUTE_STATUSES = {"disputed", "chargeback"}
 _REFUND_STATUSES = {"refunded", "partially-refunded"}
+# Payments recorded without a SubscriptionPayment
+_PAID_OUTSIDE_WEBSITE = {
+    PaymentMethod.COURSE,
+    PaymentMethod.COUNTER,
+    PaymentMethod.MANUAL,
+}
+
+
+class UnusableNotification(Exception):
+    """The notification cannot be booked (yet), so Payrexx should send it again."""
 
 
 def process_transaction(data: dict) -> None:
@@ -39,7 +47,7 @@ def process_transaction(data: dict) -> None:
     if status == "confirmed":
         _book_payment(data)
     elif status in _DISPUTE_STATUSES:
-        _queue_for_review(data.get("originalTransactionId") or data.get("id"), status)
+        _queue_for_review(data, status)
     elif status in _REFUND_STATUSES:
         _book_refund(data)
     elif status in _FAILED_STATUSES:
@@ -68,29 +76,46 @@ def _find_gateway(
     return gateways.filter(payment__isnull=True, gross_amount=gross).first()
 
 
-def _payment_method(data: dict, gateway: PayrexxGateway | None) -> str:
-    # The checkout decided which fee was added to the price
+def _checkout_method(data: dict, gateway: PayrexxGateway | None) -> str:
+    """The `PayrexxGateway` method whose fee was added to the price."""
     if gateway:
         method = gateway.payment_method
     else:
         method = ((data.get("payment") or {}).get("brand") or "").lower()
-    return PaymentMethod.TWINT if method == "twint" else PaymentMethod.CARD
+    if method == PayrexxGateway.METHOD_TWINT:
+        return PayrexxGateway.METHOD_TWINT
+    return PayrexxGateway.METHOD_CARD
+
+
+def _usi(data: dict) -> str:
+    invoice = data.get("invoice") or {}
+    return invoice.get("referenceId") or data.get("referenceId") or ""
 
 
 def _payments_from_payrexx(transaction_id):
     return Payment.objects.filter(
-        transaction_id=str(transaction_id),
-        remittance_user_string__startswith=REFERENCE_PREFIX,
+        transaction_id=str(transaction_id), source=Payment.Source.PAYREXX
     )
+
+
+def _flag(payment: Payment, note: str) -> None:
+    """Put a payment in the manual queue, once per note."""
+    if note in (payment.comment or ""):
+        return
+    payment.comment = f"{payment.comment or ''}\n{note}".strip()
+    payment.state = State.MANUAL
+    payment.save(update_fields=["comment", "state"])
+    log.warning("Payrexx transaction %s: %s", payment.transaction_id, note)
 
 
 @db_transaction.atomic
 def _book_payment(data: dict) -> None:
     transaction_id = data.get("id")
-    invoice = data.get("invoice") or {}
-    usi = invoice.get("referenceId") or data.get("referenceId") or ""
+    usi = _usi(data)
     gross = Decimal(data.get("amount") or 0) / 100
-    currency = invoice.get("currency") or "CHF"
+    currency = (data.get("invoice") or {}).get("currency") or "CHF"
+    if gross <= 0:
+        raise UnusableNotification(f"transaction {transaction_id} has no amount")
 
     # The lock serialises concurrent deliveries for the same subscription
     subscription = Subscribe.objects.select_for_update().filter(usi=usi).first()
@@ -100,7 +125,7 @@ def _book_payment(data: dict) -> None:
         return
 
     gateway = _find_gateway(data, subscription, gross) if subscription else None
-    method = _payment_method(data, gateway)
+    method = _checkout_method(data, gateway)
 
     credited = Decimal(0)
     excess = gross
@@ -109,11 +134,11 @@ def _book_payment(data: dict) -> None:
         and subscription.state in SubscribeState.TO_PAY_STATES
         and currency == "CHF"
     ):
-        net = net_from_gross(
-            gross, "twint" if method == PaymentMethod.TWINT else "card"
-        )
+        net = net_from_gross(gross, method)
         credited = min(net, subscription.open_amount())
-        excess = net - credited
+        # A payment that is not needed at all is returned in full, fee included
+        if credited:
+            excess = net - credited
 
     comment = None
     if excess:
@@ -133,7 +158,8 @@ def _book_payment(data: dict) -> None:
         state=State.MANUAL if excess else State.PROCESSED,
         type=Type.SUBSCRIPTION_PAYMENT if subscription else Type.UNKNOWN,
         credit_debit=CreditDebit.CREDIT,
-        remittance_user_string=f"{REFERENCE_PREFIX}{usi}",
+        source=Payment.Source.PAYREXX,
+        remittance_user_string=usi,
         name=subscription.user.get_full_name() if subscription else None,
         comment=comment,
     )
@@ -151,24 +177,34 @@ def _book_payment(data: dict) -> None:
         gateway.save(update_fields=["status", "payrexx_transaction_id", "payment"])
 
     if credited and subscription.open_amount().is_zero():
-        subscription.mark_as_paid(method)
+        subscription.mark_as_paid(
+            PaymentMethod.TWINT
+            if method == PayrexxGateway.METHOD_TWINT
+            else PaymentMethod.CARD
+        )
 
 
 @db_transaction.atomic
-def _queue_for_review(original_id, reason: str) -> None:
-    payment = _payments_from_payrexx(original_id).select_for_update().first()
-    if not payment:
-        log.error("Payrexx: %s for unknown transaction %s", reason, original_id)
-        return
+def _queue_for_review(data: dict, reason: str) -> None:
+    original_id = data.get("originalTransactionId")
+    payments = _payments_from_payrexx(original_id or data["id"])
+    # Without a reference, fall back to everything paid for the subscription
+    if not original_id and not payments.exists() and _usi(data):
+        payments = Payment.objects.filter(
+            source=Payment.Source.PAYREXX,
+            remittance_user_string=_usi(data),
+            credit_debit=CreditDebit.CREDIT,
+        )
+    if not payments.exists():
+        raise UnusableNotification(f"{reason}: unknown transaction {data['id']}")
 
-    # A repeated delivery must not reopen a payment that was already dealt with
-    note = f"Payrexx: {reason}, please check in Payrexx."
-    if note in (payment.comment or ""):
-        return
-    payment.comment = f"{payment.comment or ''}\n{note}".strip()
-    payment.state = State.MANUAL
-    payment.save(update_fields=["comment", "state"])
-    log.warning("Payrexx transaction %s: %s", original_id, reason)
+    amount = Decimal(data.get("amount") or 0) / 100
+    note = (
+        f"Payrexx: {reason} (transaction {data['id']}, CHF {amount}), "
+        "please check in Payrexx."
+    )
+    for payment in payments.select_for_update():
+        _flag(payment, note)
 
 
 @db_transaction.atomic
@@ -181,7 +217,7 @@ def _book_refund(data: dict) -> None:
     original_id = data.get("originalTransactionId")
     refund = -Decimal(data.get("amount") or 0) / 100
     if not original_id or original_id == data["id"] or refund <= 0:
-        _queue_for_review(original_id or data["id"], "refund in an unexpected format")
+        _queue_for_review(data, f"{data['status']} in an unexpected format")
         return
 
     original = (
@@ -191,8 +227,7 @@ def _book_refund(data: dict) -> None:
         .first()
     )
     if not original:
-        log.error("Payrexx: refund of unknown transaction %s", original_id)
-        return
+        raise UnusableNotification(f"refund of unknown transaction {original_id}")
     if _payments_from_payrexx(data["id"]).exists():
         return
 
@@ -206,6 +241,7 @@ def _book_refund(data: dict) -> None:
         state=State.PROCESSED,
         type=Type.SUBSCRIPTION_PAYMENT,
         credit_debit=CreditDebit.DEBIT,
+        source=Payment.Source.PAYREXX,
         remittance_user_string=reference,
         name=original.name,
         comment=f"Payrexx: refund of transaction {original_id}.",
@@ -246,7 +282,15 @@ def _book_refund(data: dict) -> None:
     still_covered = (
         subscription.price_after_reductions() <= subscription.sum_of_payments()
     )
-    if subscription.state == SubscribeState.PAID and not still_covered:
+    if subscription.state != SubscribeState.PAID or still_covered:
+        return
+    if subscription.paymentmethod in _PAID_OUTSIDE_WEBSITE:
+        _flag(
+            original,
+            f"Payrexx: refund {data['id']} of a subscription marked paid by staff "
+            "or partly paid outside the website, please check what is still owed.",
+        )
+    else:
         with reversion.create_revision():
             subscription.state = SubscribeState.CONFIRMED
             subscription.paymentmethod = None

@@ -16,6 +16,10 @@ class Payment(models.Model):
     A Payment is a any registered payment on the account, regardless of its purpose.
     """
 
+    class Source(models.TextChoices):
+        BANK = "bank", "bank"
+        PAYREXX = "payrexx", "Payrexx"
+
     name = models.CharField(max_length=200, blank=True, null=True)
     date = models.DateTimeField()
     address = models.TextField(null=True, blank=True)
@@ -47,6 +51,7 @@ class Payment(models.Model):
         Subscribe, blank=True, through="SubscriptionPayment"
     )
     filename = models.CharField(max_length=300, blank=True, default="")
+    source = models.CharField(max_length=10, choices=Source, default=Source.BANK)
     file = models.ForeignKey(
         to=FinanceFile,
         related_name="payments",
@@ -58,6 +63,10 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment ({self.credit_debit}) of {self.amount} by {self.name}"
+
+    @property
+    def is_payrexx(self) -> bool:
+        return self.source == self.Source.PAYREXX
 
     def named_usis(self) -> list[str]:
         """The subscription identifiers the payer wrote into the transfer."""
