@@ -89,25 +89,29 @@
     </div>
 {% endfor %}
 
-{% if perms.payment.change_payment or perms.courses.change_lessonoccurrence %}
+{% if perms.payment.change_payment or perms.courses.change_lessonoccurrence or perms.courses.view_finance_data %}
     <h4 class="mt-4">{% trans "Admin actions" %}</h4>
-    {% if not course.completed %}
-        {# We can mark as completed #}
-        <a class="btn btn-success btn-sm align-self-center btn-completed"
-           data-course-id="{{ course.id }}"
-                {% if course.lesson_occurrences.without_teachers.exists %}
-           data-course-without-teachers="true"
-                {% endif %}
-        >
-            <i class="bi bi-person-fill-lock"></i>
-            {% trans "Mark as completed" %}
+    {% if perms.payment.change_payment or perms.courses.change_lessonoccurrence %}
+        {% if not course.completed %}
+            {# We can mark as completed #}
+            <a class="btn btn-success btn-sm align-self-center btn-completed"
+               data-course-id="{{ course.id }}"
+                    {% if course.lesson_occurrences.without_teachers.exists %}
+               data-course-without-teachers="true"
+                    {% endif %}
+            >
+                <i class="bi bi-person-fill-lock"></i>
+                {% trans "Mark as completed" %}
+            </a>
+        {% endif %}
+    {% endif %}
+    {% if perms.courses.view_finance_data %}
+        <a class="btn btn-secondary btn-sm align-self-center"
+           href="{% url 'payment:offering_teachers' course.offering.id %}">
+            <i class="bi bi-list-check"></i>
+            {% trans "Go to teacher presences of offering" %}
         </a>
     {% endif %}
-    <a class="btn btn-secondary btn-sm align-self-center"
-       href="{% url 'payment:offering_teachers' course.offering.id %}">
-        <i class="bi bi-list-check"></i>
-        {% trans "Go to teacher presences of offering" %}
-    </a>
 {% endif %}
 
 

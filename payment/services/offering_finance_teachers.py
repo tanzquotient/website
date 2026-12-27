@@ -18,7 +18,7 @@ from utils.tables.cell import Cell
 
 
 def offering_finance_teachers(
-    offerings: Sequence[Offering], use_html: bool = False
+    offerings: Sequence[Offering], use_html: bool = False, can_complete: bool = False
 ) -> tuple[str, list[dict]]:
     """Exports a summary of the given ``offering`` concerning payment of teachers.
 
@@ -31,7 +31,7 @@ def offering_finance_teachers(
     """
     export_name = f"Salaries - {(offerings[0].name if len(offerings) == 1 else 'Multiple Offerings')}"
 
-    courses = _courses(offerings, use_html=use_html)
+    courses = _courses(offerings, use_html=use_html, can_complete=can_complete)
     teachings_tentative = _teachings(offerings, use_html=use_html, only_completed=False)
     teachings_completed = _teachings(offerings, use_html=use_html, only_completed=True)
     teachers_tentative = _teachers(offerings, only_completed=False)
@@ -51,7 +51,9 @@ def offering_finance_teachers(
     )
 
 
-def _courses(offerings: Sequence[Offering], use_html: bool = False) -> list:
+def _courses(
+    offerings: Sequence[Offering], use_html: bool = False, can_complete: bool = False
+) -> list:
     courses = []
 
     header = [
@@ -120,6 +122,8 @@ def _courses(offerings: Sequence[Offering], use_html: bool = False) -> list:
                 mark_safe(
                     f"<button class='btn btn-secondary btn-sm disabled'>{_('Course completed')}</button>"
                     if course.completed
+                    else ""
+                    if not can_complete
                     else f"<button {'data-course-without-teachers=true' if course_without_teachers else ''} data-course-id='{course.id}' class='btn btn-secondary btn-sm btn-completed'><i class='bi bi-person-fill-lock'></i> {_('Mark as completed')}</button>"
                 )
             )
@@ -132,6 +136,8 @@ def _courses(offerings: Sequence[Offering], use_html: bool = False) -> list:
             + [
                 mark_safe(
                     f"<button {'data-course-without-teachers=true' if any_course_without_teachers else ''} data-course-id='all' class='btn btn-secondary btn-sm btn-completed'><i class='bi bi-person-fill-lock'></i> {_('Mark all as completed')}</button>"
+                    if can_complete
+                    else ""
                 )
             ]
         )

@@ -1,9 +1,15 @@
 import datetime
 
+from django.contrib import admin
+
 from events import services
 from events.models import Event
 
 
+@admin.action(
+    description="Create copy of selected events (adding one week)",
+    permissions=["add"],
+)
 def copy_event(modeladmin, request, queryset) -> None:
     for event in queryset:
         old_event = Event.objects.get(id=event.id)
@@ -26,9 +32,9 @@ def copy_event(modeladmin, request, queryset) -> None:
         new_event.save()
 
 
-copy_event.short_description = "Create copy of selected events (adding one week)"
-
-
+@admin.action(
+    description="Export registrations (CSV)", permissions=["view_registrations"]
+)
 def export_registrations_csv(modeladmin, request, queryset):
     event_ids = []
     for c in queryset:
@@ -36,14 +42,11 @@ def export_registrations_csv(modeladmin, request, queryset):
     return services.export_registrations(event_ids, "csv")
 
 
-export_registrations_csv.short_description = "Export registrations (CSV)"
-
-
+@admin.action(
+    description="Export registrations (Excel)", permissions=["view_registrations"]
+)
 def export_registrations_excel(modeladmin, request, queryset):
     event_ids = []
     for c in queryset:
         event_ids.append(c.id)
     return services.export_registrations(event_ids, "xlsx")
-
-
-export_registrations_excel.short_description = "Export registrations (Excel)"

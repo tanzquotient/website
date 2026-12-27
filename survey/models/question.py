@@ -46,6 +46,9 @@ class Question(TranslatableModel):
         note=TextField(verbose_name="[TR] Note", blank=True, null=True),
     )
 
+    def is_answered(self) -> bool:
+        return self.pk is not None and self.answers.exists()
+
     def copy(self, question_group) -> Question:
         old = Question.objects.get(pk=self.id)
         self.pk = None

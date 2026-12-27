@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, HttpResponseRedirect
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import TemplateView
@@ -51,7 +52,9 @@ class CourseTeacherPresenceView(TemplateView, TeacherPresenceEnabled, APIView):
             lesson_id = data.get("lesson")
             remove = data.get("action") == "remove"
             if teacher_id and lesson_id:
-                lesson = LessonOccurrence.objects.get(id=lesson_id)
+                lesson = get_object_or_404(
+                    LessonOccurrence, id=lesson_id, course_id=self.kwargs["course"]
+                )
                 if remove:
                     LessonOccurrenceTeach.objects.filter(
                         lesson_occurrence=lesson, teacher_id=teacher_id

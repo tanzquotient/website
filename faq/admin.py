@@ -1,6 +1,7 @@
 from django.contrib import admin
 from parler.admin import TranslatableAdmin, TranslatableTabularInline
 
+from courses.admin import remove_related_buttons
 from faq.models import *
 
 
@@ -19,6 +20,12 @@ class QuestionGroupAdmin(admin.ModelAdmin):
 class QuestionAdmin(TranslatableAdmin):
     list_display = ("question_text", "display", "question_group")
     search_fields = ["translations__question_text", "translations__answer_text"]
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "question_group":
+            remove_related_buttons(formfield)
+        return formfield
 
     def get_queryset(self, request):
         return (

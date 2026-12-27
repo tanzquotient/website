@@ -13,7 +13,7 @@
         </a>
     </li>
 {% endif %}
-{% if user.is_staff or perms.courses.view_teacher_salaries %}
+{% if perms.courses.view_finance_data or perms.courses.view_teacher_salaries %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'courses:teachers_overview' %}">
             {% trans "Teachers overview" %}
@@ -55,12 +55,14 @@
         </a>
     </li>
 {% endif %}
-{% if user.is_superuser or perms.payment.change_payment %}
+{% if user.is_superuser or perms.payment.change_payment or perms.courses.view_finance_data %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'payment:offering_finance_index_view' %}">
             {% trans "Offering finance" %}
         </a>
     </li>
+{% endif %}
+{% if user.is_superuser or perms.payment.change_payment %}
     <li class="nav-item">
         <a class="nav-link" href="{% url 'payment:account_finance_index_view' %}">
             {% trans "Account finance" %}

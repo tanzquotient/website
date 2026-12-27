@@ -4,6 +4,7 @@ from datetime import datetime
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from tq_website import settings
 
@@ -39,6 +40,13 @@ def survey_view(request, survey_id: int, url_key: str | None = None) -> HttpResp
 
     if survey_instance.has_answers():
         context = {"already_completed": True, "survey_instance": survey_instance}
+        return render(request, "survey/survey_done.html", context)
+
+    # asked in the database, a new instance still holds a date instead of a time
+    if SurveyInstance.objects.filter(
+        pk=survey_instance.pk, url_expire_date__lt=timezone.now()
+    ).exists():
+        context = {"expired": True, "survey_instance": survey_instance}
         return render(request, "survey/survey_done.html", context)
 
     if request.method == "POST":

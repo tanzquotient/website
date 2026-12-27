@@ -1,6 +1,7 @@
 from collections import defaultdict
 from collections.abc import Iterable
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import SET_NULL
 from djangocms_text.fields import HTMLField
@@ -39,6 +40,14 @@ class Style(TranslatableModel):
 
     class Meta:
         ordering = ["name"]
+
+    def clean(self):
+        super().clean()
+        parent = self.parent_style
+        if self.pk and parent and (parent == self or parent.is_child_of(self)):
+            raise ValidationError(
+                {"parent_style": "A style cannot be below itself or its sub-styles."}
+            )
 
     def is_child_of(self, style: Style) -> bool:
         current_style = self

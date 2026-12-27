@@ -11,7 +11,7 @@
                 <th>{% trans "Person" %}</th>
                 <th>{% trans "Course" %}</th>
                 <th>{% trans "Open Amount" %}</th>
-                <th colspan="2">{% trans "Actions" %}</th>
+                {% if perms.payment.change_payment %}<th colspan="2">{% trans "Actions" %}</th>{% endif %}
             </tr>
             </thead>
             <tbody>
@@ -41,6 +41,7 @@
                             <div class="small">{% trans "Already paid" %}: {{ subscription.sum_of_payments }} CHF</div>
                         {% endif %}
                     </td>
+                    {% if perms.payment.change_payment %}
                     <td class="align-text-top">
                         <!-- trigger modal -->
                         <button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal"
@@ -73,8 +74,10 @@
                             <div class="small">{% trans "Last reminded" %}: {{ subscription.get_last_payment_reminder|date:"d.m.y" }}</div>
                         {% endif %}
                     </td>
+                    {% endif %}
                 </tr>
 
+                {% if perms.payment.change_payment %}
                 <!-- Confirm mark as paid -->
                 <div class="modal fade" id="modal-{{ subscription.id }}" tabindex="-1"
                      aria-hidden="true">
@@ -108,6 +111,7 @@
                         </div>
                     </div>
                 </div>
+                {% endif %}
             {% endfor %}
             </tbody>
             <tfoot class="fw-bold">
@@ -117,6 +121,7 @@
                 </td>
                 <td>{{ courses_count }} {% trans "Courses" %}</td>
                 <td>{{ open_total|intcomma|localize }} CHF</td>
+                {% if perms.payment.change_payment %}
                 <td></td>
                 <td>
                     <form method="post">
@@ -129,6 +134,7 @@
                         </button>
                     </form>
                 </td>
+                {% endif %}
             </tr>
             </tfoot>
         </table>

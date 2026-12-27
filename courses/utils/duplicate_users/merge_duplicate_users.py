@@ -2,10 +2,12 @@ import logging
 from typing import Any
 
 from django.contrib.auth.models import User
+from django.db import transaction
 
 log = logging.getLogger("merge_duplicate_users")
 
 
+@transaction.atomic
 def merge_duplicate_users(to_merge) -> None:
     from courses.models import UserProfile
 
@@ -100,7 +102,33 @@ def merge_duplicate_users(to_merge) -> None:
                 function.users.add(user)
                 function.save()
 
+            _move_history(alias, user)
+
             alias.delete()
+
+
+def _move_history(alias: User, user: User) -> None:
+    """Move what deleting the alias would erase, or what would forbid deleting it."""
+    from courses.models import (
+        Attendance,
+        LessonOccurrenceTeach,
+        RoomAccessCodeView,
+        StudentValidityGrant,
+        Voucher,
+    )
+
+    # one record per lesson: where both accounts have one, the primary's is kept
+    for model, owner in ((LessonOccurrenceTeach, "teacher"), (Attendance, "user")):
+        taken = model.objects.filter(**{owner: user}).values("lesson_occurrence")
+        model.objects.filter(**{owner: alias}).exclude(
+            lesson_occurrence__in=taken
+        ).update(**{owner: user})
+
+    Voucher.objects.filter(sent_to=alias).update(sent_to=user)
+    RoomAccessCodeView.objects.filter(user=alias).update(user=user)
+    StudentValidityGrant.objects.filter(user=alias).update(user=user)
+    for event in alias.resposible_for_events.all():
+        event.responsible.add(user)
 
 
 def _get_value_from_most_recent_alias_profile(alias_ids, profile, field) -> Any | None:

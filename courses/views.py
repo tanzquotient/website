@@ -39,6 +39,8 @@ from utils import export
 from utils.plots import plot_figure
 from utils.tables.table_view_or_export import table_view_or_export
 
+from payment.permissions import can_view_finance_data
+
 from . import figures, services
 from .forms.subscribe_form import SubscribeForm
 from .models import (
@@ -466,11 +468,11 @@ def offering_time_chart_dict(offering: Offering) -> dict:
 
 
 def can_view_teacher_salaries(user) -> bool:
-    return user.is_staff or user.has_perm("courses.view_teacher_salaries")
+    return can_view_finance_data(user) or user.has_perm("courses.view_teacher_salaries")
 
 
 def teacher_salaries_access_required(view):
-    """Staff, or users with the permission (e.g. the "VSETH Finanzen" group)."""
+    """Finance data, or teacher salaries only (e.g. the "VSETH Finanzen" group)."""
 
     @wraps(view)
     def wrapper(request: HttpRequest, *args, **kwargs) -> HttpResponse:
@@ -873,7 +875,21 @@ def reveal_room_access_code(request: HttpRequest, pk: int) -> JsonResponse:
     else:
         return JsonResponse({"error": "Missing course_id or event_id"}, status=400)
 
-    if not can_view_room_access_code(access_code, request.user, course_or_event):
+    if course_id is not None:
+        rooms = course_or_event.rooms
+        upcoming = course_or_event.get_next_lesson_occurrence_by_date()
+        code_date = upcoming.start.date() if upcoming else None
+    else:
+        rooms = [course_or_event.room]
+        code_date = course_or_event.date
+    belongs_here = access_code.room in rooms and any(
+        access_code.room.get_access_codes(day).filter(pk=access_code.pk).exists()
+        for day in (None, code_date)
+    )
+
+    if not belongs_here or not can_view_room_access_code(
+        access_code, request.user, course_or_event
+    ):
         return JsonResponse({"error": "Permission denied"}, status=403)
 
     RoomAccessCodeView.objects.create(user=request.user, access_code=access_code)

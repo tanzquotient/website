@@ -29,6 +29,6 @@ def download(request: HttpRequest, survey_id: int) -> HttpResponse:
         course,
         export_format,
         anonymize=not request.user.has_perms(
-            ["survey.view_survey_instance", "survey.view_answer"]
+            ["survey.view_surveyinstance", "survey.view_answer"]
         ),
     )

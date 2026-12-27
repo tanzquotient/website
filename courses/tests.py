@@ -77,8 +77,11 @@ class TeacherLessonsTests(TestCase):
             teacher=self.teacher,
             hourly_wage=Decimal("35.00"),
         )
+        self.teacher.user_permissions.add(
+            Permission.objects.get(codename="view_finance_data")
+        )
 
-    def test_staff_can_view_teacher_lesson_pay(self):
+    def test_finance_data_permission_shows_teacher_lesson_pay(self):
         self.client.force_login(self.teacher)
         response = self.client.get(
             reverse("courses:teacher_lessons", kwargs={"teacher_id": self.teacher.pk})
@@ -89,9 +92,8 @@ class TeacherLessonsTests(TestCase):
         self.assertContains(response, "2 h")
         self.assertContains(response, "70.00 CHF")
 
-    def test_non_staff_cannot_view_teacher_lesson_pay(self):
-        self.teacher.is_staff = False
-        self.teacher.save(update_fields=["is_staff"])
+    def test_staff_cannot_view_teacher_lesson_pay(self):
+        self.teacher.user_permissions.clear()
         self.client.force_login(self.teacher)
 
         response = self.client.get(

@@ -66,6 +66,9 @@ def register(request, event_id):
     event = get_object_or_404(Event, pk=event_id)
     if not event.can_be_viewed_by(request.user):
         raise Http404()
+    # the page only hides the button, the link itself has to refuse too
+    if not event.registration_possible():
+        return redirect("events:detail", event_id)
     user_id = request.user.id
     try:
         registration = EventRegistration(user_id=user_id, event_id=event_id)

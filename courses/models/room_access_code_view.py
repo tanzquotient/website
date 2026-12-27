@@ -12,7 +12,8 @@ class RoomAccessCodeView(models.Model):
     )
     access_code = models.ForeignKey(
         to="courses.RoomAccessCode",
-        on_delete=models.CASCADE,
+        # a code that was revealed stays, so its log cannot be erased with it
+        on_delete=models.PROTECT,
         related_name="views",
         null=False,
         blank=False,

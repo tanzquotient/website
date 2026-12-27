@@ -229,6 +229,14 @@ class ShortLinkAdmin(admin.ModelAdmin):
     class Media:
         js = ("url_shortener/copy_link.js",)
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("source", "destination"):
+            # editing one here would redirect every link that shares it
+            formfield.widget.can_change_related = False
+            formfield.widget.can_delete_related = False
+        return formfield
+
     @admin.display(description="Short URL")
     def copy_short_url(self, obj):
         return format_html(

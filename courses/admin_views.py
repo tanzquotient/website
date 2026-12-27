@@ -1,6 +1,7 @@
 import reversion
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import permission_required
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import render
 from django.urls import reverse
@@ -10,6 +11,7 @@ from courses.models import *
 
 
 @staff_member_required
+@permission_required("courses.add_voucher", raise_exception=True)
 def voucher_generation_view(request: HttpRequest) -> HttpResponse:
     form = None
 

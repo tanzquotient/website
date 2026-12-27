@@ -9,7 +9,7 @@
         <span class="bi bi-clipboard-data-fill"></span> {% trans "Course statistics" %}
     </a>
 {% endif %}
-{% if user.is_staff or perms.courses.view_teacher_salaries %}
+{% if perms.courses.view_finance_data or perms.courses.view_teacher_salaries %}
     <a class="dropdown-item" href="{% url 'courses:teachers_overview' %}">
         <i class="bi bi-person-workspace"></i> {% trans "Teachers overview" %}
     </a>
@@ -39,10 +39,12 @@
         <span class="fbi bi-cash-coin"></span> {% trans "Counter payment" %}
     </a>
 {% endif %}
-{% if user.is_superuser or perms.payment.change_payment %}
+{% if user.is_superuser or perms.payment.change_payment or perms.courses.view_finance_data %}
     <a class="dropdown-item" href="{% url 'payment:offering_finance_index_view' %}">
         <span class="bi bi-credit-card-fill"></span> {% trans "Offering finance" %}
     </a>
+{% endif %}
+{% if user.is_superuser or perms.payment.change_payment %}
     <a class="dropdown-item" href="{% url 'payment:account_finance_index_view' %}">
         <span class="bi bi-credit-card-fill"></span> {% trans "Account finance" %}
     </a>

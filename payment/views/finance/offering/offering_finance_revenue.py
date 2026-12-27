@@ -1,4 +1,5 @@
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext_lazy as _
@@ -6,6 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from courses.models import CourseSubscriptionType, LessonOccurrenceTeach, Offering
 from utils import export
 from utils.tables.cell import Cell
+from payment.permissions import can_view_finance_data
 
 
 def get_data(offering: Offering):
@@ -92,8 +94,11 @@ def get_data(offering: Offering):
     return rows
 
 
-@staff_member_required
+@login_required
 def offering_finance_revenue(request: HttpRequest, offering_id: int) -> HttpResponse:
+    if not can_view_finance_data(request.user):
+        raise PermissionDenied
+
     offering = get_object_or_404(Offering, id=offering_id)
 
     export_format = request.GET.get("format", None)

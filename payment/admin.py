@@ -78,6 +78,10 @@ class PaymentAdmin(admin.ModelAdmin):
         "bic",
     )
 
+    def has_add_permission(self, request):
+        # payments come from the bank and Payrexx, the form lacks amount and date
+        return False
+
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
         # "Check balance" skips Payrexx payments, so staff correct them by hand
@@ -91,17 +95,42 @@ class FinanceFileAdmin(admin.ModelAdmin):
     list_display = ["name", "processed", "created_at"]
     list_filter = ["processed"]
     search_fields = ["name"]
-    readonly_fields = ["created_at"]
+    readonly_fields = ["processed", "created_at"]
+
+    def has_change_permission(self, request, obj=None):
+        # the payments were imported from this file, so it has to stay as it was
+        if obj and obj.processed:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.processed:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        # would skip the check for processed files
+        actions.pop("delete_selected", None)
+        return actions
 
 
 @admin.register(SubscriptionPayment)
 class SubscriptionPaymentAdmin(admin.ModelAdmin):
     list_display = ["id", "payment", "subscription", "amount"]
-    raw_id_fields = ["payment", "subscription"]
+    # change permission is only needed for raising the price
+    readonly_fields = ["payment", "subscription", "amount"]
     list_filter = [SubscriptionPaymentFilter]
     search_fields = ["id", "amount"]
     actions = [raise_price_to_pay]
     show_full_result_count = False
+
+    # payments are linked and unlinked on the payment itself
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
     def get_queryset(self, request):
         return (
@@ -113,16 +142,6 @@ class SubscriptionPaymentAdmin(admin.ModelAdmin):
                 "subscription__course__offering",
             )
         )
-
-
-@admin.register(CoursePayment)
-class CoursePayment(admin.ModelAdmin):
-    list_display = ["id", "payment", "course", "amount"]
-    raw_id_fields = ["payment", "course"]
-    search_fields = ["payment__name", "course__name"]
-
-    def get_queryset(self, request):
-        return super().get_queryset(request).select_related("payment", "course")
 
 
 @admin.register(PayrexxGateway)
@@ -156,36 +175,15 @@ class PayrexxGatewayAdmin(admin.ModelAdmin):
         "payment",
     ]
 
+    # written by the checkout and by Payrexx's notifications, kept as a record
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("subscription__user")
-
-
-@admin.register(PaymentReminder)
-class PaymentReminderAdmin(admin.ModelAdmin):
-    list_display = ("subscription", "date")
-    list_filter = (
-        ConfirmationOfferingListFilter,
-        ConfirmationCourseListFilter,
-        "date",
-    )
-    search_fields = [
-        "subscription__course__name",
-        "subscription__course__type__translations__title",
-        "subscription__user__email",
-        "subscription__user__first_name",
-        "subscription__user__last_name",
-    ]
-
-    model = PaymentReminder
-
-    raw_id_fields = ("subscription", "mail")
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .select_related(
-                "subscription__user",
-                "subscription__course__offering",
-            )
-        )

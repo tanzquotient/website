@@ -8,6 +8,7 @@ class UserInline(admin.TabularInline):
     model = Function.users.through
     raw_id_fields = ("user",)
     extra = 0
+    verbose_name_plural = "Members (adding someone makes them a Board member and lists them on the website)"
 
 
 @admin.register(Function)

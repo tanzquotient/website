@@ -16,6 +16,8 @@ from post_office.models import STATUS
 from reversion.admin import VersionAdmin
 from reversion.models import Version
 
+from payment.models import PaymentReminder, SubscriptionPayment
+from payment.permissions import can_view_finance_data
 from courses.admin_forms.voucher_admin_form import VoucherAdminForm
 from courses.filters import *
 from groups.admin.tq_user_admin import UserFullNameAdminMixin
@@ -45,6 +47,14 @@ class RoomAdminForm(TranslatableModelForm):
             self.fields["address_plz"].initial = addr.plz
             self.fields["address_city"].initial = addr.city
             self.fields["address_country"].initial = getattr(addr, "country", None)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if any(name.startswith("address_") for name in self.changed_data):
+            for name in ("address_street", "address_plz", "address_city"):
+                if cleaned_data.get(name) in (None, "") and name not in self.errors:
+                    self.add_error(name, "Needed for a complete address.")
+        return cleaned_data
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -110,6 +120,19 @@ class LessonDetailsRoomForm(forms.ModelForm):
         return instance
 
 
+def remove_related_buttons(formfield):
+    # these records are managed on their own pages, a stray click next to
+    # the dropdown should not create, change or delete one
+    formfield.widget.can_add_related = False
+    formfield.widget.can_change_related = False
+    formfield.widget.can_delete_related = False
+
+
+def keep_period_unedited(formfield):
+    # editing a period changes the lesson dates of everything that uses it
+    formfield.widget.can_change_related = False
+
+
 @admin.register(Offering)
 class OfferingAdmin(TranslatableAdmin):
     list_display = (
@@ -168,6 +191,20 @@ class OfferingAdmin(TranslatableAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("period", "survey")
 
+    def has_view_subscriptions_permission(self, request):
+        return request.user.has_perm("courses.view_subscribe")
+
+    def has_teacher_payments_permission(self, request):
+        return can_view_finance_data(request.user)
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "period":
+            keep_period_unedited(formfield)
+        elif db_field.name == "survey":
+            remove_related_buttons(formfield)
+        return formfield
+
 
 class TeachInlineForCourse(UserFullNameAdminMixin, admin.TabularInline):
     model = Teach
@@ -198,13 +235,59 @@ class RegularLessonExceptionInline(admin.TabularInline):
     extra = 0
 
 
+def is_past_period(period) -> bool:
+    # changing its dates or cancellations would delete lessons that took place,
+    # together with their teacher and attendance records
+    return period is not None and period.date_to < timezone.localdate()
+
+
+def is_past_cancellation(cancellation) -> bool:
+    # like past periods: changing it would rewrite which lessons took place
+    return (
+        cancellation is not None
+        and cancellation.pk is not None
+        and cancellation.date < timezone.localdate()
+    )
+
+
 class PeriodCancellationInline(admin.TabularInline):
     model = PeriodCancellation
     extra = 2
 
+    def has_add_permission(self, request, obj=None):
+        return not is_past_period(obj) and super().has_add_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None):
+        return not is_past_period(obj) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return not is_past_period(obj) and super().has_delete_permission(request, obj)
+
+
+class RoomCancellationForm(forms.ModelForm):
+    def clean_date(self):
+        date = self.cleaned_data["date"]
+        if "date" in self.changed_data and date < timezone.localdate():
+            raise forms.ValidationError(
+                "Lessons in the past cannot be cancelled anymore."
+            )
+        return date
+
+
+class RoomCancellationFormSet(forms.BaseInlineFormSet):
+    # inline permissions apply to all rows, so past rows are locked one by one
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        if is_past_cancellation(form.instance):
+            for name in ("name", "date", "DELETE"):
+                if name in form.fields:
+                    form.fields[name].disabled = True
+
 
 class RoomCancellationInline(admin.TabularInline):
     model = RoomCancellation
+    form = RoomCancellationForm
+    formset = RoomCancellationFormSet
     extra = 2
 
     def get_queryset(self, request):
@@ -258,26 +341,6 @@ class RoomAccessCodeViewAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
-
-
-@admin.register(LessonDetails)
-class LessonDetailsAdmin(admin.ModelAdmin):
-    list_display = [
-        "get_course",
-        "get_lesson",
-        "room",
-    ]
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .select_related(
-                "room",
-                "irregular_lesson__course__offering",
-                "regular_lesson_exception__regular_lesson__course__offering",
-            )
-        )
 
 
 @admin.register(RegularLesson)
@@ -409,10 +472,7 @@ class CourseAdmin(TranslatableAdmin):
         cancel,
         welcome_teachers,
         copy_courses,
-        export_confirmed_subscriptions_csv,
-        export_confirmed_subscriptions_csv_google,
-        export_confirmed_subscriptions_vcard,
-        export_confirmed_subscriptions_xlsx,
+        export_confirmed_subscriptions,
         send_course_email,
     ]
 
@@ -443,6 +503,14 @@ class CourseAdmin(TranslatableAdmin):
                 "survey_instances",
             )
         )
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("type", "partner", "offering", "room"):
+            remove_related_buttons(formfield)
+        elif db_field.name == "period":
+            keep_period_unedited(formfield)
+        return formfield
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         # their labels are translated, which is one query per option otherwise
@@ -564,6 +632,13 @@ class SkillDanceLevelInline(admin.TabularInline):
     model = SkillDanceLevel
     extra = 0
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        # deleting a style would remove its level from everyone
+        if db_field.name == "style":
+            remove_related_buttons(formfield)
+        return formfield
+
 
 @admin.register(Skill)
 class SkillAdmin(ModelAdmin):
@@ -669,6 +744,48 @@ class SubscribeChangeList(ChangeList):
             self.info["max_subscribers"] = course.max_subscribers
 
 
+class ReadOnlyInline(admin.TabularInline):
+    """A list of records that are managed elsewhere."""
+
+    extra = 0
+    can_delete = False
+    ordering = ["date"]
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class ConfirmationInline(ReadOnlyInline):
+    model = Confirmation
+    fields = readonly_fields = ["date", "mail"]
+
+
+class RejectionInline(ReadOnlyInline):
+    model = Rejection
+    fields = readonly_fields = ["date", "reason", "mail_sent", "mail"]
+
+
+class PaymentReminderInline(ReadOnlyInline):
+    model = PaymentReminder
+    fields = readonly_fields = ["date", "mail"]
+
+
+class SubscriptionPaymentInline(ReadOnlyInline):
+    model = SubscriptionPayment
+    fields = readonly_fields = ["payment", "payment_date", "amount"]
+    ordering = ["payment__date"]
+
+    @admin.display(description="Date")
+    def payment_date(self, subscription_payment):
+        return subscription_payment.payment.date.date()
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).select_related("payment")
+
+
 @admin.register(Subscribe)
 class SubscribeAdmin(UserFullNameAdminMixin, VersionAdmin):
     list_display = (
@@ -720,6 +837,26 @@ class SubscribeAdmin(UserFullNameAdminMixin, VersionAdmin):
     autocomplete_fields = ["user", "partner"]
 
     model = Subscribe
+    inlines = [
+        SubscriptionPaymentInline,
+        ConfirmationInline,
+        RejectionInline,
+        PaymentReminderInline,
+    ]
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        if obj is not None:
+            # disabled rather than read-only, so that moving to a course the
+            # user is already in is still caught by the form
+            for name in ("user", "personal_data_sharing"):
+                if name in form.base_fields:
+                    form.base_fields[name].disabled = True
+        return form
+
+    # reject instead, deleting notifies nobody and drops the history
+    def has_delete_permission(self, request, obj=None):
+        return False
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Subscribe]:
         return (
@@ -824,96 +961,13 @@ class SubscribeAdmin(UserFullNameAdminMixin, VersionAdmin):
         return None
 
 
-@admin.register(Confirmation)
-class ConfirmationAdmin(admin.ModelAdmin):
-    list_display = ("subscription", "date")
-    list_filter = (
-        ConfirmationOfferingListFilter,
-        ConfirmationCourseListFilter,
-        "date",
-    )
-    search_fields = [
-        "subscription__course__name",
-        "subscription__course__type__translations__title",
-        "subscription__user__email",
-        "subscription__user__first_name",
-        "subscription__user__last_name",
-    ]
-
-    model = Confirmation
-
-    raw_id_fields = ("subscription", "mail")
-    show_full_result_count = False
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .select_related(
-                "subscription__user",
-                "subscription__course__offering",
-            )
-        )
-
-
-@admin.register(Rejection)
-class RejectionAdmin(admin.ModelAdmin):
-    list_display = ("subscription", "date", "reason")
-    list_filter = (
-        ConfirmationOfferingListFilter,
-        ConfirmationCourseListFilter,
-        "date",
-    )
-    search_fields = [
-        "subscription__course__name",
-        "subscription__course__type__translations__title",
-        "subscription__user__email",
-        "subscription__user__first_name",
-        "subscription__user__last_name",
-    ]
-
-    model = Rejection
-
-    raw_id_fields = ("subscription", "mail")
-    show_full_result_count = False
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .select_related(
-                "subscription__user",
-                "subscription__course__offering",
-            )
-        )
-
-
-@admin.register(TeacherWelcome)
-class TeacherWelcomeAdmin(admin.ModelAdmin):
-    list_display = ("teach", "date")
-    search_fields = [
-        "teach__teacher__first_name",
-        "teach__teacher__last_name",
-        "teach__course__name",
-        "teach__course__type__translations__title",
-    ]
-
-    model = TeacherWelcome
-
-    raw_id_fields = ("teach", "mail")
-
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .select_related("teach__teacher", "teach__course__offering")
-        )
-
-
 @admin.register(Period)
 class PeriodAdmin(admin.ModelAdmin):
     list_display = ("name", "date_from", "date_to")
     inlines = (PeriodCancellationInline,)
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("date_from", "date_to") if is_past_period(obj) else ()
 
 
 @admin.register(Teach)
@@ -948,6 +1002,12 @@ class TeachAdmin(admin.ModelAdmin):
             )
         )
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "course":
+            remove_related_buttons(formfield)
+        return formfield
+
     @admin.display(description="Welcomed", boolean=True)
     def welcomed(self, obj: Teach) -> bool:
         return obj.is_welcomed
@@ -957,6 +1017,32 @@ class TeachAdmin(admin.ModelAdmin):
 class StyleAdmin(TranslatableAdmin):
     list_display = ("name", "parent_style", "filter_enabled")
     list_filter = ("filter_enabled", StyleParentFilter, StyleChildrenOfFilter)
+
+    def has_delete_permission(self, request, obj=None):
+        # deleting takes it off course types and erases everyone's level for it
+        # parler passes the translation when a single language is deleted
+        in_use = (
+            obj is not None
+            and not hasattr(obj, "master")
+            and (
+                obj.course_types.exists()
+                or obj.user_skills.exists()
+                or obj.children.exists()
+            )
+        )
+        return not in_use and super().has_delete_permission(request, obj)
+
+    # deleting in bulk does not check each style
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "parent_style":
+            formfield.widget.can_delete_related = False
+        return formfield
 
 
 @admin.register(Room)
@@ -988,6 +1074,7 @@ class RoomAdmin(TranslatableAdmin):
 
 @admin.register(RoomCancellation)
 class RoomCancellationAdmin(admin.ModelAdmin):
+    form = RoomCancellationForm
     list_display = ["__str__", "date", "room"]
     search_fields = ["name", "room__name"]
     list_filter = ["date", RoomCancellationFilter]
@@ -995,10 +1082,33 @@ class RoomCancellationAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("room")
 
+    def has_change_permission(self, request, obj=None):
+        return not is_past_cancellation(obj) and super().has_change_permission(
+            request, obj
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return not is_past_cancellation(obj) and super().has_delete_permission(
+            request, obj
+        )
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "room":
+            remove_related_buttons(formfield)
+        return formfield
+
+    # deleting in bulk does not check each entry, so it would skip the lock
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
 
 @admin.register(Address)
 class AddressAdmin(admin.ModelAdmin):
-    pass
+    def get_model_perms(self, request) -> dict:
+        return {}
 
 
 @admin.register(Voucher)
@@ -1051,6 +1161,29 @@ class VoucherAdmin(VersionAdmin):
     readonly_fields = ("key", "used", "pdf_file", "subscription")
     raw_id_fields = ["sent_to"]
     show_full_result_count = False
+
+    def has_change_permission(self, request, obj=None):
+        # a used voucher is the record of what has been paid with it
+        if obj and obj.used:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.used:
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        # would skip the check for used vouchers
+        actions.pop("delete_selected", None)
+        return actions
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name == "purpose":
+            remove_related_buttons(formfield)
+        return formfield
 
     def get_queryset(self, request):
         return (
@@ -1138,23 +1271,6 @@ class VoucherAdmin(VersionAdmin):
 @admin.register(VoucherPurpose)
 class VoucherPurposeAdmin(admin.ModelAdmin):
     list_display = ("name", "description")
-
-
-@admin.register(BankAccount)
-class BankAccountAdmin(admin.ModelAdmin):
-    search_fields = [
-        "iban",
-        "user_profile__user__first_name",
-        "user_profile__user__last_name",
-    ]
-    list_display = ["user", "iban", "bank_name"]
-
-    def get_queryset(self, request: HttpRequest) -> QuerySet[BankAccount]:
-        return super().get_queryset(request).select_related("user_profile__user")
-
-    @staticmethod
-    def user(account: BankAccount) -> str:
-        return account.user_profile.user.get_full_name()
 
 
 @admin.register(StudentValidityGrant)

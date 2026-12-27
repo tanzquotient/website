@@ -15,7 +15,7 @@ class GeneratedIndividualEmailAdmin(ModelAdmin):
     model = GeneratedIndividualEmail
 
     list_display = ["subject", "to", "source", "status", "last_updated"]
-    list_filter = ["email__status"]
+    list_filter = ["email__status", "source"]
     search_fields = ["email__to", "email__subject"]
     actions = []
 
@@ -27,6 +27,10 @@ class GeneratedIndividualEmailAdmin(ModelAdmin):
 
     def to(self, obj):
         return obj.email.to
+
+    # reached through the sent count of a group email
+    def get_model_perms(self, request: HttpRequest) -> dict:
+        return {}
 
     def has_add_permission(self, request: HttpRequest):
         return False

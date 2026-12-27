@@ -3,6 +3,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.db.models import (
+    PROTECT,
     SET_NULL,
     BooleanField,
     CharField,
@@ -45,7 +46,7 @@ class Event(TranslatableModel):
         on_delete=SET_NULL,
     )
     room = ForeignKey(
-        Room, related_name="events", blank=True, null=True, on_delete=SET_NULL
+        Room, related_name="events", blank=True, null=True, on_delete=PROTECT
     )
     price_with_legi = DecimalField(
         blank=True,

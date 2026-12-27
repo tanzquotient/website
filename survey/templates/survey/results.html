@@ -15,10 +15,12 @@
         {% endif %}
 
         {% if user.is_staff %}
-            <div class="my-4">
-                <a href="{% url "survey:changed_answers" %}" class="btn btn-sm btn-outline-secondary"><i
-                        class="bi bi-eye-fill"></i> {% trans "Show changed answers" %}</a>
-            </div>
+            {% if perms.survey.view_answer %}
+                <div class="my-4">
+                    <a href="{% url "survey:changed_answers" %}" class="btn btn-sm btn-outline-secondary"><i
+                            class="bi bi-eye-fill"></i> {% trans "Show changed answers" %}</a>
+                </div>
+            {% endif %}
             {% include "survey/components/filter.html" %}
         {% endif %}
 

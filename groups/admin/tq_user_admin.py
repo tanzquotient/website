@@ -13,6 +13,7 @@ from hijack.contrib.admin import HijackUserAdminMixin
 from courses.admin_actions import grant_student_validity, make_inactive
 from courses.models import StudentValidityGrant, Subscribe, UserProfile
 from groups.definitions import GroupDefinitions
+from payment.permissions import can_view_finance_data
 from tq_website.user_label import user_label
 
 
@@ -48,6 +49,7 @@ class SubscribeInlineForUser(admin.TabularInline):
     model = Subscribe
     extra = 1
     fk_name = "user"
+    can_delete = False
 
     raw_id_fields = ("course", "partner")
     readonly_fields = (
@@ -78,17 +80,34 @@ class EmailAddressFormSet(forms.BaseInlineFormSet):
         ]
         if len(primaries) > 1:
             raise forms.ValidationError("Only one email address can be primary.")
+        if not primaries and self._primary_email():
+            raise forms.ValidationError(
+                "Mark another address as primary, the account needs one."
+            )
+
+    def _primary_email(self):
+        primary = EmailAddress.objects.filter(user=self.instance, primary=True)
+        return primary.values_list("email", flat=True).first()
 
     def save(self, commit=True):
         if commit:
+            previous = self._primary_email()
             # demote first, else the database sees two primaries while saving
             demoted = [
                 form.instance.pk
                 for form in self.initial_forms
                 if not form.cleaned_data.get("primary")
+                or form.cleaned_data.get("DELETE")
             ]
             EmailAddress.objects.filter(pk__in=demoted).update(primary=False)
-        return super().save(commit)
+        saved = super().save(commit)
+        # the account keeps its own copy, which mail is sent to
+        if commit:
+            current = self._primary_email()
+            if current and current != previous:
+                self.instance.email = current
+                self.instance.save(update_fields=["email"])
+        return saved
 
 
 class EmailAddressInline(admin.TabularInline):
@@ -102,7 +121,25 @@ class UserProfileInline(admin.StackedInline):
     model = UserProfile
     can_delete = False
     # Set through edu-ID or the grant_student_validity action, which logs it.
-    readonly_fields = ["address", "bank_account", "student_validity"]
+    readonly_fields = ["address", "student_validity"]
+
+    def get_exclude(self, request, obj=None):
+        # the bank account is never editable, only shown as read-only
+        if can_view_finance_data(request.user):
+            return ["bank_account"]
+        return [
+            "bank_account",
+            "ahv_number",
+            "zemis_number",
+            "residence_permit",
+            "fixed_hourly_wage",
+        ]
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if can_view_finance_data(request.user):
+            return [*fields, "bank_account"]
+        return fields
 
 
 class StudentValidityGrantInline(admin.TabularInline):

@@ -5,24 +5,28 @@ from django.shortcuts import get_object_or_404, render
 
 from courses.models import Course, Offering
 
-from ..models import Survey
+from ..models import Answer, Survey
 from .changed_answers import show_or_hide_answer_on_post
 
 
 @login_required
 def results(request: HttpRequest, survey_id: int) -> HttpResponse:
-    get_object_or_404(Survey, id=survey_id)
-
-    show_or_hide_answer_on_post(request)
+    released = get_object_or_404(Survey, id=survey_id).teachers_allowed
 
     selected_course = None
     if request.GET.get("course_id"):
         selected_course = get_object_or_404(Course, id=request.GET["course_id"])
 
     if not request.user.is_staff and not (
-        selected_course and request.user in selected_course.get_teachers()
+        released and selected_course and request.user in selected_course.get_teachers()
     ):
         raise PermissionDenied
+
+    # teachers may only hide what was said about their own course
+    answers = Answer.objects.all()
+    if not request.user.is_staff:
+        answers = answers.filter(survey_instance__course=selected_course)
+    show_or_hide_answer_on_post(request, answers)
 
     survey = (
         Survey.objects.filter(id=survey_id)

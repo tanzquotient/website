@@ -164,18 +164,6 @@ class VoucherIssuedDateFilter(SimpleListFilter):
 #         return queryset
 
 
-class ConfirmationOfferingListFilter(SubscribeOfferingListFilter):
-    @staticmethod
-    def filter_by_offering(queryset, offering_id):
-        return queryset.filter(subscription__course__offering__id=offering_id)
-
-
-class ConfirmationCourseListFilter(SubscribeCourseListFilter):
-    @staticmethod
-    def filter_by_course(queryset, course_id):
-        return queryset.filter(subscription__course__id=course_id)
-
-
 class CourseTypeStyleFilter(SimpleListFilter):
     title = _("Style")
 

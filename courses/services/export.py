@@ -45,7 +45,7 @@ def export_subscriptions(
                     ]
                 )
 
-        if export_format == "vcard":
+        elif export_format == "vcard":
             data = [subscription.user for subscription in subscriptions]
         else:
             data.append(

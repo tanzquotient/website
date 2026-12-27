@@ -4175,6 +4175,10 @@ msgid "Senden"
 msgstr "Senden"
 
 #: survey/templates/survey/survey_done.html:18
+msgid "This survey has expired."
+msgstr "Diese Umfrage ist abgelaufen."
+
+#: survey/templates/survey/survey_done.html:20
 msgid "You already completed this survey. Thank you for your time!"
 msgstr "Du hast die Umfrage bereits ausgefüllt. Vielen Dank für deine Zeit."
 

@@ -1,6 +1,7 @@
 from .create_initial_from_user import create_initial_from_user
 from .custom_signup_form import CustomSignupForm
 from .download_vouchers_form import DownloadVouchersForm
+from .export_subscriptions_form import ExportSubscriptionsForm
 from .send_voucher_email_form import SendVoucherEmailForm
 from .send_voucher_form import CreateSendVoucherForm
 from .user_edit_from import UserEditForm

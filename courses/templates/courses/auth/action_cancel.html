@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<p><strong>Cancelling rejects all participants and emails them, the teachers and the administration. This cannot be undone.</strong></p>
+
+<form action="" method="post">
+    {% csrf_token %}
+    <p>The following courses will be cancelled:</p>
+
+    <ul>
+        {% for course in courses %}
+            <li>
+                {{ course }}: {{ course.subscriptions.active.count }} participant(s){% if course.cancelled %}, <strong>already cancelled</strong>{% endif %}
+            </li>
+            <input type="hidden" name="_selected_action" value="{{ course.pk }}" />
+        {% endfor %}
+    </ul>
+
+    <input type="hidden" name="action" value="cancel" />
+    <input type="submit" name="confirm" value="Cancel these courses" />
+    <a href="">Keep them</a>
+</form>
+
+{% endblock %}

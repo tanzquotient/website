@@ -7,12 +7,83 @@ from parler.admin import (
     TranslatableStackedInline,
     TranslatableTabularInline,
 )
+from parler.forms import TranslatableModelForm
 from reversion.admin import VersionAdmin
 
 from courses.filters import SubscribeCourseListFilter, SubscribeOfferingListFilter
 from survey.models import *
 
 from .admin_actions import *
+
+
+class SharedRelationsMixin:
+    """Records picked here are used elsewhere too, so only adding is offered."""
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("survey", "question_group", "scale"):
+            formfield.widget.can_change_related = False
+            formfield.widget.can_delete_related = False
+        return formfield
+
+
+class AnsweredQuestionForm(TranslatableModelForm):
+    """Existing answers were given to this wording, so it can no longer change."""
+
+    needs_text = False
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.is_answered():
+            return
+
+        for name in ("type", "scale", "public_review", "question_group"):
+            if name in self.fields:
+                self.fields[name].disabled = True
+
+        # a language that is still missing can be added, existing wording stays
+        for name in ("text", "note"):
+            if name in self.fields and self.initial.get(name):
+                self.fields[name].disabled = True
+
+        # an empty translation would hide the other language's wording
+        text = self.fields.get("text")
+        if text and not text.disabled:
+            translations = self.instance.translations.exclude(text=None)
+            self.needs_text = translations.exclude(text="").exists()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        note_only = cleaned_data.get("note") and not cleaned_data.get("text")
+        if self.needs_text and note_only:
+            self.add_error("text", self.fields["text"].error_messages["required"])
+        return cleaned_data
+
+    def save(self, commit=True):
+        if self.needs_text and not self.cleaned_data.get("text"):
+            translations = self.instance._translations_cache[
+                self.instance._parler_meta.root_model
+            ]
+            translation = translations.get(self.language_code)
+            if translation is not None and translation.pk is None:
+                del translations[self.language_code]
+        return super().save(commit)
+
+
+class AnsweredQuestionGroupForm(TranslatableModelForm):
+    """Moving the group would take its answers along to another survey."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        pk = self.instance.pk
+        if pk and Answer.objects.filter(question__question_group=pk).exists():
+            if "survey" in self.fields:
+                self.fields["survey"].disabled = True
+
+
+def _master(obj):
+    # parler passes the translation when a single language is being deleted
+    return getattr(obj, "master", obj)
 
 
 class QuestionGroupInline(TranslatableStackedInline):
@@ -41,8 +112,9 @@ class QuestionGroupInline(TranslatableStackedInline):
         )
 
 
-class QuestionInline(TranslatableStackedInline):
+class QuestionInline(SharedRelationsMixin, TranslatableStackedInline):
     model = Question
+    form = AnsweredQuestionForm
     extra = 0
     readonly_fields = ["choices"]
     fields = [
@@ -84,6 +156,22 @@ class ChoiceInline(TranslatableTabularInline):
     fields = ["value", "label", "position"]
     extra = 3
 
+    # obj is the question the choices belong to
+    def has_add_permission(self, request, obj=None) -> bool:
+        if obj and obj.is_answered():
+            return False
+        return super().has_add_permission(request, obj)
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        if obj and obj.is_answered():
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        if obj and obj.is_answered():
+            return False
+        return super().has_delete_permission(request, obj)
+
 
 @admin.register(Survey)
 class SurveyAdmin(TranslatableAdmin):
@@ -121,9 +209,10 @@ class SurveyAdmin(TranslatableAdmin):
 
 
 @admin.register(Question)
-class QuestionAdmin(TranslatableAdmin):
+class QuestionAdmin(SharedRelationsMixin, TranslatableAdmin):
     list_display = ("id", "name", "type")
     model = Question
+    form = AnsweredQuestionForm
     inlines = (ChoiceInline,)
     fieldsets = [
         (
@@ -145,9 +234,14 @@ class QuestionAdmin(TranslatableAdmin):
     ]
     list_filter = ("question_group__survey",)
 
+    def has_delete_permission(self, request, obj=None) -> bool:
+        if obj and _master(obj).is_answered():
+            return False
+        return super().has_delete_permission(request, obj)
+
 
 @admin.register(QuestionGroup)
-class QuestionGroupAdmin(TranslatableAdmin):
+class QuestionGroupAdmin(SharedRelationsMixin, TranslatableAdmin):
     model = QuestionGroup
     fieldsets = [
         (
@@ -158,7 +252,17 @@ class QuestionGroupAdmin(TranslatableAdmin):
             },
         )
     ]
+    form = AnsweredQuestionGroupForm
     inlines = (QuestionInline,)
+
+    # deleting a translation of the group also deletes those of its questions
+    def has_delete_permission(self, request, obj=None) -> bool:
+        if (
+            obj
+            and Answer.objects.filter(question__question_group=_master(obj)).exists()
+        ):
+            return False
+        return super().has_delete_permission(request, obj)
 
 
 @admin.register(Scale)
@@ -167,6 +271,20 @@ class ScaleAdmin(TranslatableAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("translations")
+
+    def has_change_permission(self, request, obj=None) -> bool:
+        if obj and self._is_answered(obj):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None) -> bool:
+        if obj and self._is_answered(obj):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    @staticmethod
+    def _is_answered(obj) -> bool:
+        return Answer.objects.filter(question__scale=_master(obj)).exists()
 
 
 @admin.register(SurveyInstance)
@@ -191,7 +309,11 @@ class SurveyInstanceAdmin(admin.ModelAdmin):
         "last_update",
     )
 
-    actions = [let_url_expire_now, fix_unintentional_reviews]
+    actions = [let_url_expire_now]
+
+    def has_expire_permission(self, request) -> bool:
+        # the page itself is read-only, so has_change_permission cannot be used
+        return request.user.has_perm("survey.change_surveyinstance")
 
     def get_queryset(self, request):
         return (

@@ -3,6 +3,7 @@ from django.contrib.admin.filters import SimpleListFilter
 from django.utils.safestring import mark_safe
 from parler.admin import TranslatableAdmin
 
+from courses.admin import remove_related_buttons
 from events.admin_actions import *
 from events.filters.event_date_filter import EventDateFilter
 from events.models import (
@@ -100,6 +101,15 @@ class EventAdmin(UserFullNameAdminMixin, TranslatableAdmin):
 
     autocomplete_fields = ["responsible"]
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        formfield = super().formfield_for_dbfield(db_field, request, **kwargs)
+        if db_field.name in ("room", "category"):
+            remove_related_buttons(formfield)
+        return formfield
+
+    def has_view_registrations_permission(self, request):
+        return request.user.has_perm("events.view_eventregistration")
+
     def get_queryset(self, request):
         return (
             super()
@@ -137,6 +147,22 @@ class EventCategoryAdmin(TranslatableAdmin):
 
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("translations")
+
+    def has_delete_permission(self, request, obj=None):
+        # deleting would also remove the category's blocks from website pages
+        if (
+            obj
+            and not hasattr(obj, "master")
+            and (obj.events.exists() or obj.plugins.exists())
+        ):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        # would skip the check for categories in use
+        actions.pop("delete_selected", None)
+        return actions
 
 
 @admin.register(EventRegistration)

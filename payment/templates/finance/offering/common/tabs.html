@@ -12,6 +12,7 @@
            href="{% url "payment:offering_unpaid" offering.id %}">
             {% trans "Unpaid subscriptions" %}</a>
     </li>
+    {% if perms.courses.view_finance_data %}
     <li class="nav-item">
         <a class="nav-link {% if active == 'teachers' %} active {% else %} text-tanzquotient {% endif %}"
            href="{% url 'payment:offering_teachers' offering.id %}">
@@ -24,4 +25,5 @@
             {% trans "Revenue" %}
         </a>
     </li>
+    {% endif %}
 </ul>

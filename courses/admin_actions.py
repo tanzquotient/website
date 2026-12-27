@@ -30,7 +30,12 @@ from .admin_forms import (
     SwitchOutForm,
 )
 from .emailcenter import create_course_info
-from .forms import CreateSendVoucherForm, DownloadVouchersForm, SendVoucherEmailForm
+from .forms import (
+    CreateSendVoucherForm,
+    DownloadVouchersForm,
+    ExportSubscriptionsForm,
+    SendVoucherEmailForm,
+)
 from .services import student_status
 from .services.cache import invalidate_course_list_cache
 
@@ -41,42 +46,42 @@ def _update_courses(queryset: QuerySet[Course], **fields) -> None:
     invalidate_course_list_cache()
 
 
-@admin.action(description="Set displayed")
+@admin.action(description="Set displayed", permissions=["change"])
 def display(modeladmin, request, queryset):
     _update_courses(queryset, display=True)
 
 
-@admin.action(description="Set undisplayed")
+@admin.action(description="Set undisplayed", permissions=["change"])
 def undisplay(modeladmin, request, queryset):
     _update_courses(queryset, display=False)
 
 
-@admin.action(description="Mark as opens soon")
+@admin.action(description="Mark as opens soon", permissions=["change"])
 def mark_opens_soon(modeladmin, request, queryset):
     _update_courses(queryset, opens_soon=True)
 
 
-@admin.action(description="Unmark opens soon")
+@admin.action(description="Unmark opens soon", permissions=["change"])
 def unmark_opens_soon(modeladmin, request, queryset):
     _update_courses(queryset, opens_soon=False)
 
 
-@admin.action(description="Activate")
+@admin.action(description="Activate", permissions=["change"])
 def activate(modeladmin, request, queryset):
     _update_courses(queryset, active=True)
 
 
-@admin.action(description="Deactivate")
+@admin.action(description="Deactivate", permissions=["change"])
 def deactivate(modeladmin, request, queryset):
     _update_courses(queryset, active=False)
 
 
-@admin.action(description="Enable early sign-up")
+@admin.action(description="Enable early sign-up", permissions=["change"])
 def enable_early_signup(modeladmin, request, queryset):
     # need to loop in order to call custom save() method
     skipped = 0
     for instance in queryset:
-        if not instance.type.predecessors.exists():
+        if isinstance(instance, Course) and not instance.type.predecessors.exists():
             skipped += 1
             continue
         instance.early_signup = True
@@ -88,15 +93,23 @@ def enable_early_signup(modeladmin, request, queryset):
         )
 
 
-@admin.action(description="Disable early sign-up")
+@admin.action(description="Disable early sign-up", permissions=["change"])
 def disable_early_signup(modeladmin, request, queryset):
     _update_courses(queryset, early_signup=False)
 
 
 @admin.action(
-    description="Cancel course. This rejects all participants and notifies Anmeldungen, Räume and Tanzadmin."
+    description="Cancel course. This rejects all participants and notifies Anmeldungen, Räume and Tanzadmin.",
+    permissions=["change"],
 )
-def cancel(modeladmin, request, queryset: QuerySet[Course]) -> None:
+def cancel(modeladmin, request, queryset: QuerySet[Course]) -> HttpResponse | None:
+    if "confirm" not in request.POST:
+        return render(
+            request,
+            "courses/auth/action_cancel.html",
+            {**modeladmin.admin_site.each_context(request), "courses": queryset},
+        )
+
     for c in queryset.all():
         services.subscriptions.reject_subscriptions(
             c.subscriptions.active(), RejectionReason.COURSE_CANCELLED
@@ -179,14 +192,19 @@ def _copy_courses_into_offering(
     )
 
 
-@admin.action(description="Create copy of courses in another offering")
+@admin.action(
+    description="Create copy of courses in another offering", permissions=["add"]
+)
 def copy_courses(modeladmin, request, queryset):
     return _copy_courses_into_offering(
         modeladmin, request, queryset, queryset, "copy_courses", advance_levels=False
     )
 
 
-@admin.action(description="Copy courses into another offering (one level higher)")
+@admin.action(
+    description="Copy courses into another offering (one level higher)",
+    permissions=["add"],
+)
 def copy_offering_courses(modeladmin, request, queryset):
     return _copy_courses_into_offering(
         modeladmin,
@@ -198,27 +216,31 @@ def copy_offering_courses(modeladmin, request, queryset):
     )
 
 
-@admin.action(description="Confirm selected subscriptions")
+@admin.action(description="Confirm selected subscriptions", permissions=["change"])
 def confirm_subscriptions(modeladmin, request, queryset):
     # manually send confirmation mails
     services.subscriptions.confirm_subscriptions(queryset, request)
 
 
 @admin.action(
-    description="Confirm selected subscriptions (allow singles in couple courses)"
+    description="Confirm selected subscriptions (allow singles in couple courses)",
+    permissions=["change"],
 )
 def confirm_subscriptions_allow_singles(modeladmin, request, queryset):
     # manually send confirmation mails
     services.subscriptions.confirm_subscriptions(queryset, request, True)
 
 
-@admin.action(description="Unconfirm subscriptions (be sure to reconfirm them later!)")
+@admin.action(
+    description="Unconfirm subscriptions (be sure to reconfirm them later!)",
+    permissions=["change"],
+)
 def unconfirm_subscriptions(modeladmin, request, queryset):
     # manually send confirmation mails
     services.subscriptions.unconfirm_subscriptions(queryset, request)
 
 
-@admin.action(description="Reject selected subscriptions")
+@admin.action(description="Reject selected subscriptions", permissions=["change"])
 def reject_subscriptions(self, request, queryset):
     form = None
 
@@ -250,33 +272,39 @@ def reject_subscriptions(self, request, queryset):
     )
 
 
-@admin.action(description="Unreject subscriptions")
+@admin.action(description="Unreject subscriptions", permissions=["change"])
 def unreject_subscriptions(modeladmin, request, queryset):
     # manually send confirmation mails
     services.subscriptions.unreject_subscriptions(queryset, request)
 
 
-@admin.action(description="Match partners (chronologically, body height optimal)")
+@admin.action(
+    description="Match partners (chronologically, body height optimal)",
+    permissions=["change"],
+)
 def match_partners(modeladmin, request, queryset):
     services.match_partners(queryset, request)
 
 
 @admin.action(
-    description="Unmatch partners (both partners must be selected and unconfirmed)"
+    description="Unmatch partners (both partners must be selected and unconfirmed)",
+    permissions=["change"],
 )
 def unmatch_partners(modeladmin, request, queryset):
     courses.services.matching.change_matching.unmatch_partners(queryset, request)
 
 
 @admin.action(
-    description="Break up (unmatch) couple (both couple partners must be selected and unconfirmed)"
+    description="Break up (unmatch) couple (both couple partners must be selected and unconfirmed)",
+    permissions=["change"],
 )
 def breakup_couple(modeladmin, request, queryset):
     courses.services.matching.change_matching.breakup_couple(queryset, request)
 
 
 @admin.action(
-    description="Correct matching_state to COUPLE (both partners must be matched together, can already be confirmed)"
+    description="Correct matching_state to COUPLE (both partners must be matched together, can already be confirmed)",
+    permissions=["change"],
 )
 def correct_matching_state_to_couple(modeladmin, request, queryset):
     courses.services.matching.change_matching.correct_matching_state_to_couple(
@@ -284,7 +312,9 @@ def correct_matching_state_to_couple(modeladmin, request, queryset):
     )
 
 
-@admin.action(description="Switch out partners (select 2 users to switch)")
+@admin.action(
+    description="Switch out partners (select 2 users to switch)", permissions=["change"]
+)
 def switch_out_partner(modeladmin, request, queryset):
     if queryset.count() != 2:
         messages.error(
@@ -373,50 +403,42 @@ def switch_out_partner(modeladmin, request, queryset):
     )
 
 
+@admin.action(permissions=["change"])
 def welcome_teachers(modeladmin, request, queryset):
     services.teachers.welcome_teachers(queryset, request)
 
 
-@admin.action(description="Export confirmed subscriptions of selected courses as CSV")
-def export_confirmed_subscriptions_csv(modeladmin, request, queryset):
-    ids = []
-    for c in queryset:
-        ids.append(c.id)
-    return services.export_subscriptions(ids, "csv")
+@admin.action(description="Export confirmed subscriptions of selected courses")
+def export_confirmed_subscriptions(modeladmin, request, queryset):
+    form = ExportSubscriptionsForm()
+
+    if "export" in request.POST:
+        form = ExportSubscriptionsForm(data=request.POST)
+
+        if form.is_valid():
+            return services.export_subscriptions(
+                [course.id for course in queryset], form.cleaned_data["format"]
+            )
+
+    return render(
+        request,
+        "courses/auth/action_export_subscriptions.html",
+        {"form": form, "courses": queryset},
+    )
 
 
 @admin.action(
-    description="Export confirmed subscriptions of selected courses as Google Contacts readable CSV"
+    description="Export teacher payment information as CSV",
+    permissions=["teacher_payments"],
 )
-def export_confirmed_subscriptions_csv_google(modeladmin, request, queryset):
-    ids = []
-    for c in queryset:
-        ids.append(c.id)
-    return services.export_subscriptions(ids, "csv_google")
-
-
-@admin.action(description="Export confirmed subscriptions of selected courses as vCard")
-def export_confirmed_subscriptions_vcard(modeladmin, request, queryset):
-    ids = []
-    for c in queryset:
-        ids.append(c.id)
-    return services.export_subscriptions(ids, "vcard")
-
-
-@admin.action(description="Export confirmed subscriptions of selected courses as XLSX")
-def export_confirmed_subscriptions_xlsx(modeladmin, request, queryset):
-    ids = []
-    for c in queryset:
-        ids.append(c.id)
-    return services.export_subscriptions(ids, "xlsx")
-
-
-@admin.action(description="Export teacher payment information as CSV")
 def export_teacher_payment_information_csv(modeladmin, request, queryset):
     return services.export_teacher_payment_information(offerings=queryset.all())
 
 
-@admin.action(description="Export teacher payment information as Excel")
+@admin.action(
+    description="Export teacher payment information as Excel",
+    permissions=["teacher_payments"],
+)
 def export_teacher_payment_information_excel(modeladmin, request, queryset):
     return services.export_teacher_payment_information(
         offerings=queryset.all(), export_format="excel"
@@ -460,14 +482,17 @@ def _build_voucher_email_preview(
         return None
 
 
-@admin.action(description="Mark selected vouchers as used")
+@admin.action(description="Mark selected vouchers as used", permissions=["change"])
 def mark_voucher_as_used(modeladmin, request, queryset):
-    # mark vouchers as used
-    for voucher in queryset:
+    # used ones would lose the link to what they paid for
+    for voucher in queryset.filter(used=False):
         voucher.mark_as_used(user=request.user, comment="by admin action")
 
 
-@admin.action(description="Send a voucher to users of selected subscriptions")
+@admin.action(
+    description="Send a voucher to users of selected subscriptions",
+    permissions=["change"],
+)
 def send_vouchers_for_subscriptions(modeladmin, request, queryset):
     form = None
 
@@ -508,7 +533,10 @@ def send_vouchers_for_subscriptions(modeladmin, request, queryset):
     return render(request, "courses/auth/action_send_voucher.html", context)
 
 
-@admin.action(description="Admit selected subscription(s) from waiting list")
+@admin.action(
+    description="Admit selected subscription(s) from waiting list",
+    permissions=["change"],
+)
 def admit_from_waiting_list(modeladmin, request, queryset: list[Subscribe]) -> None:
     counter = 0
     for s in queryset:
@@ -531,7 +559,9 @@ def admit_from_waiting_list(modeladmin, request, queryset: list[Subscribe]) -> N
         )
 
 
-@admin.action(description="Move selected subscription(s) to waiting list")
+@admin.action(
+    description="Move selected subscription(s) to waiting list", permissions=["change"]
+)
 def move_to_waiting_list(modeladmin, request, queryset: list[Subscribe]) -> None:
     form = None
     if "go" in request.POST:
@@ -554,7 +584,10 @@ def move_to_waiting_list(modeladmin, request, queryset: list[Subscribe]) -> None
     return render(request, "courses/auth/action_move_to_waiting_list.html", context)
 
 
-@admin.action(description="Send an email to subscriptions of the selected course(s)")
+@admin.action(
+    description="Send an email to subscriptions of the selected course(s)",
+    permissions=["change"],
+)
 def send_course_email(modeladmin, request, queryset) -> HttpResponse:
     form = None
 
@@ -579,7 +612,7 @@ def send_course_email(modeladmin, request, queryset) -> HttpResponse:
     )
 
 
-@admin.action(description="raise price to pay to fit amount")
+@admin.action(description="raise price to pay to fit amount", permissions=["change"])
 def raise_price_to_pay(modeladmin, request, queryset):
     for subscription_payment in queryset:
         subscription: Subscribe = subscription_payment.subscription
@@ -613,7 +646,10 @@ def emaillist(modeladmin, request, queryset):
     )
 
 
-@admin.action(description="List emails of accepted participants")
+@admin.action(
+    description="List emails of accepted participants",
+    permissions=["view_subscriptions"],
+)
 def offering_emaillist(modeladmin, request, queryset):
     form = None
 
@@ -686,7 +722,7 @@ def grant_student_validity(modeladmin, request, queryset):
     )
 
 
-@admin.action(description="Export selected vouchers as CSV")
+@admin.action(description="Export selected vouchers as CSV", permissions=["view"])
 def export_vouchers_csv(modeladmin, request, queryset):
     keys = []
     for c in queryset:
@@ -694,7 +730,7 @@ def export_vouchers_csv(modeladmin, request, queryset):
     return services.export_vouchers(keys, "csv")
 
 
-@admin.action(description="Export selected vouchers as XLSX")
+@admin.action(description="Export selected vouchers as XLSX", permissions=["view"])
 def export_vouchers_xlsx(modeladmin, request, queryset):
     keys = []
     for c in queryset:
@@ -702,7 +738,7 @@ def export_vouchers_xlsx(modeladmin, request, queryset):
     return services.export_vouchers(keys, "xlsx")
 
 
-@admin.action(description="Email selected voucher(s)")
+@admin.action(description="Email selected voucher(s)", permissions=["add"])
 def email_vouchers(modeladmin, request, queryset):
     form = None
     vouchers_with_users = [voucher for voucher in queryset if voucher.sent_to]
@@ -751,7 +787,7 @@ def email_vouchers(modeladmin, request, queryset):
     return render(request, "courses/auth/action_send_email_voucher.html", context)
 
 
-@admin.action(description="Download selected voucher(s)")
+@admin.action(description="Download selected voucher(s)", permissions=["view"])
 def download_vouchers(modeladmin, request, queryset: QuerySet[Voucher]) -> HttpResponse:
     if queryset.count() == 1:
         voucher = queryset.first()

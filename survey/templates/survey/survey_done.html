@@ -14,7 +14,9 @@
             <div class="col">
                 {% include "survey/components/survey_header.html" with survey_instance=survey_instance only %}
 
-                {% if already_completed %}
+                {% if expired %}
+                    <div class="alert alert-warning">{% trans "This survey has expired." %}</div>
+                {% elif already_completed %}
                     <div class="alert alert-success">{% trans "You already completed this survey. Thank you for your time!" %}</div>
                 {% else %}
                     <div class="alert alert-success">{% trans "Successfully sent. Thank you for your time!" %}</div>

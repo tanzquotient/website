@@ -436,6 +436,7 @@ class UserProfile(Model):
         permissions = (
             ("access_counterpayment", "Can access counter payment"),
             ("view_teacher_salaries", "Can view teacher salaries"),
+            ("view_finance_data", "Can view finance data"),
         )
 
     def __str__(self) -> str:
