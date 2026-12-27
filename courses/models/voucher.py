@@ -123,7 +123,6 @@ class Voucher(Model):
         with transaction.atomic():
             locked_voucher = Voucher.objects.select_for_update().get(pk=self.pk)
             if locked_voucher.used:
-                subscription.generate_price_to_pay()
                 return subscription.paid(), None
 
             locked_subscription = Subscribe.objects.select_for_update().get(
@@ -133,12 +132,14 @@ class Voucher(Model):
             if locked_subscription.state not in SubscribeState.TO_PAY_STATES:
                 return False, None
 
-            locked_subscription.generate_price_to_pay()
+            open_amount_before = locked_subscription.open_amount()
+            if open_amount_before.is_zero():
+                locked_subscription.mark_as_paid_if_covered(user)
+                return True, None
 
             reduction_amount = locked_voucher.get_reduction_amount(
                 base_value=locked_subscription.get_price_to_pay()
             )
-            open_amount_before = locked_subscription.open_amount()
 
             voucher_for_remainder = None
             if open_amount_before < reduction_amount:

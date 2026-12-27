@@ -10,8 +10,6 @@ from django.db.models import (
     Model,
 )
 
-from courses.models import PaymentMethod
-
 
 class PriceReduction(Model):
     subscription = ForeignKey(
@@ -30,11 +28,6 @@ class PriceReduction(Model):
 
     class Meta:
         ordering = ["-created_at"]
-
-    def save(self, *args, **kwargs) -> None:
-        super().save(*args, **kwargs)
-        if self.subscription.open_amount().is_zero() and not self.subscription.paid():
-            self.subscription.mark_as_paid(PaymentMethod.PRICE_REDUCTION)
 
     def __str__(self) -> str:
         return f"{self.amount}"

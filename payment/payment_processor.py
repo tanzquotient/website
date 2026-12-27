@@ -1,5 +1,4 @@
 import logging
-import re
 
 from django.db import transaction
 from django.db.models import QuerySet
@@ -11,8 +10,6 @@ from payment.models.choices import CreditDebit, State, Type
 log = logging.getLogger("payment")
 
 USI_PREFIX = "USI-"
-# also accept USL since I is often typed as L
-RE_USI_STRICT = re.compile(r"[USILusil]{3}[\- _]*(?P<usi>[a-zA-Z0-9]{6})")
 
 
 class PaymentProcessor:
@@ -93,6 +90,13 @@ class PaymentProcessor:
                         f"The state of {matched_subscription} is something other than confirmed. "
                         f"Got: {matched_subscription.state}"
                     )
+                    if matched_subscription.state in SubscribeState.PAID_STATES:
+                        # Linked without crediting it, so the excess is visible
+                        SubscriptionPayment.objects.get_or_create(
+                            payment=payment,
+                            subscription=matched_subscription,
+                            defaults={"amount": 0},
+                        )
                     payment.state = State.MANUAL
                     payment.save()
                     continue
@@ -108,7 +112,7 @@ class PaymentProcessor:
                     payment.save()
                     continue
 
-                to_pay = matched_subscription.price_after_reductions()
+                to_pay = matched_subscription.open_amount()
 
                 # Amount credited to subscription can be at most as much as the remaining amount.
                 # Whether the paid amount is sufficient is checked during PaymentProcessor._check_balance(payment)
@@ -136,26 +140,15 @@ class PaymentProcessor:
 
         # Try to get the unique subscription identifier from the remittance user string
         log.info(f"Got remittance_user_string: {payment.remittance_user_string}")
-        matches = RE_USI_STRICT.findall(payment.remittance_user_string)
-
-        # if no matches, try removing all spaces first
-        if not matches:
-            matches = RE_USI_STRICT.findall(
-                payment.remittance_user_string.replace(" ", "")
-            )
+        matches = payment.named_usis()
 
         # giving up on getting the identifier
         if not matches:
             log.warning(f"No USI was recognized in payment {payment}.")
             return None
 
-        # There could be potentially many subscription identifiers for one payment
-        # Convert to lowercase, since values are stored as lowercase in database (postgres is case sensitiv)
-        subscription_ids = [subscription_id for subscription_id in matches]
-        log.info(
-            f"Found the following subscription id(s): {', '.join(subscription_ids)}"
-        )
-        return subscription_ids
+        log.info(f"Found the following subscription id(s): {', '.join(matches)}")
+        return matches
 
     @staticmethod
     def mark_subscriptions_as_paid(queryset=Payment.objects) -> None:
@@ -210,6 +203,7 @@ class PaymentProcessor:
                 payment.save()
                 return False
             else:
+                payment.amount_to_reimburse = 0
                 payment.state = State.MANUAL
                 payment.save()
                 return False

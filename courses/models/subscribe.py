@@ -221,10 +221,9 @@ class Subscribe(Model):
     def paid(self) -> bool:
         if self.state in SubscribeState.PAID_STATES:
             return True
-
-        # If open amount == 0, but not reflected in self.state
-        if self.open_amount().is_zero():
-            return self.mark_as_paid(self.paymentmethod)
+        return (
+            self.state in SubscribeState.TO_PAY_STATES and self.open_amount().is_zero()
+        )
 
     def get_last_updated_date(self) -> datetime.date | None:
         return (
@@ -271,6 +270,19 @@ class Subscribe(Model):
             return True
         else:
             return False
+
+    def mark_as_paid_if_covered(self, user=None) -> bool:
+        """Marks as paid if nothing is left to pay, without sending an email."""
+        if self.state not in SubscribeState.TO_PAY_STATES or not self.paid():
+            return False
+
+        if self.price_reductions.filter(used_voucher__isnull=False).exists():
+            method = PaymentMethod.VOUCHER
+        elif self.subscription_payments.exists():
+            method = PaymentMethod.MANUAL
+        else:
+            method = PaymentMethod.PRICE_REDUCTION
+        return self.mark_as_paid(method, user)
 
     def _compute_price_to_pay(self) -> Decimal:
         if self.user.profile.is_student():
@@ -443,7 +455,7 @@ class Subscribe(Model):
         self.derive_matching_state()
         if not self.usi:
             self.usi = self.generate_usi()
-        if not self.price_to_pay:
+        if self.price_to_pay is None:
             self.generate_price_to_pay()
         if not self.state:
             self.assign_state()
