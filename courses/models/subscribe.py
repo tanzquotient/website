@@ -263,7 +263,11 @@ class Subscribe(Model):
                 if user is not None:
                     reversion.set_user(user)
                 reversion.set_comment(f"Paid using payment method {payment_method}")
-            if self.paymentmethod == PaymentMethod.ONLINE:
+            if self.paymentmethod in [
+                PaymentMethod.ONLINE,
+                PaymentMethod.CARD,
+                PaymentMethod.TWINT,
+            ]:
                 from courses.emailcenter import send_online_payment_successful
 
                 send_online_payment_successful(self)

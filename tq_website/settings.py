@@ -593,6 +593,7 @@ PAYREXX = {
     "instance": environ.get("TQ_PAYREXX_INSTANCE", ""),
     "api_key": environ.get("TQ_PAYREXX_API_KEY", ""),
     "webhook_signing_key": environ.get("TQ_PAYREXX_WEBHOOK_SIGNING_KEY", ""),
+    "allow_test_payments": environ.get("TQ_PAYREXX_ALLOW_TEST_PAYMENTS") == "true",
     "card_fee_rate": Decimal("0.0165"),
     "card_fee_flat": Decimal("0.18"),
     "twint_fee_rate": Decimal("0.0125"),

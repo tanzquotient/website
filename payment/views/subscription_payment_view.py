@@ -60,6 +60,7 @@ def subscription_payment_view(request: HttpRequest, usi: str):
     context = {
         "subscription": subscription,
         "can_pay": subscription.state in SubscribeState.TO_PAY_STATES,
+        "payrexx_error": "payrexx_error" in request.GET,
         "voucher_form": voucher_form,
         "voucher_for_remainder": voucher_for_remainder,
         "voucher_applied": voucher_applied,

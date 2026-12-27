@@ -43,7 +43,7 @@
               <div class="card-body d-flex flex-column">
                 <h5 class="card-title"><i class="bi bi-phone-fill"></i>&nbsp;{% trans "TWINT" %}</h5>
                 <p class="card-text text-muted small flex-grow-1">
-                  {% blocktrans with fee=payrexx_twint_fee total=payrexx_twint_amount %}
+                  {% blocktrans with fee=payrexx_twint_fee total=payrexx_twint_amount trimmed %}
                     Processing fee: CHF {{ fee }}. Total charged: CHF {{ total }}.
                   {% endblocktrans %}
                 </p>
@@ -57,13 +57,13 @@
               </div>
             </div>
           </div>
-          {# Card — Visa / Mastercard #}
+          {# Card and mobile wallets #}
           <div class="col-12 col-sm-6">
             <div class="card h-100">
               <div class="card-body d-flex flex-column">
-                <h5 class="card-title"><i class="bi bi-credit-card-fill"></i>&nbsp;{% trans "Card (Visa / Mastercard)" %}</h5>
+                <h5 class="card-title"><i class="bi bi-credit-card-fill"></i>&nbsp;{% trans "Card, Apple Pay, Google Pay or Samsung Pay" %}</h5>
                 <p class="card-text text-muted small flex-grow-1">
-                  {% blocktrans with fee=payrexx_card_fee total=payrexx_card_amount %}
+                  {% blocktrans with fee=payrexx_card_fee total=payrexx_card_amount trimmed %}
                     Processing fee: CHF {{ fee }}. Total charged: CHF {{ total }}.
                   {% endblocktrans %}
                 </p>
