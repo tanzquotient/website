@@ -85,11 +85,11 @@ def schedule_changed(sender, instance, **kwargs):
         courses = [instance.regular_lesson.course]
     elif sender == Offering:
         courses = list(instance.course_set.all())
-    elif sender == Period:
-        period_query = Q(period=instance) | Q(offering__period=instance)
-        courses = list(Course.objects.filter(period_query).all())
-    elif sender == PeriodCancellation:
-        courses = list(instance.period.course_set.all())
+    elif sender in [Period, PeriodCancellation]:
+        # most courses have no period of their own and use the offering's
+        period_id = instance.pk if sender == Period else instance.period_id
+        period_query = Q(period_id=period_id) | Q(offering__period_id=period_id)
+        courses = list(Course.objects.filter(period_query))
     elif sender == RoomCancellation:
         query = _courses_affected_by_room_cancellation(instance.room_id, instance.date)
         previous = getattr(instance, "_previous_room_and_date", None)
