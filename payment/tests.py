@@ -367,7 +367,7 @@ class PayrexxTests(PaymentTestCase):
 
 
 class PayrexxTestCase(PaymentTestCase):
-    """A card payment of 81.53 CHF covers the course price of 80 CHF."""
+    """A card payment of 83.01 CHF covers the course price of 80 CHF."""
 
     def setUp(self):
         super().setUp()
@@ -379,7 +379,7 @@ class PayrexxTestCase(PaymentTestCase):
         return {
             "id": transaction_id,
             "status": "confirmed",
-            "amount": 8153,
+            "amount": 8301,
             "invoice": {"referenceId": subscription.usi},
             "payment": {"brand": "visa"},
             **changes,
@@ -474,7 +474,7 @@ class PayrexxSettlementTests(PayrexxTestCase):
 
         for transaction_id in (1, 2):
             payment = self.payment(transaction_id)
-            self.assertEqual(str(payment.amount_to_reimburse), "81.53")
+            self.assertEqual(str(payment.amount_to_reimburse), "83.01")
             self.assertEqual(payment.state, "manual")
 
     def test_refund_lowers_the_amount_paid_and_reopens(self):
@@ -516,7 +516,7 @@ class PayrexxSettlementTests(PayrexxTestCase):
         process_transaction(self.notification(subscription))
 
         process_transaction(
-            self.notification(subscription, 9, status="chargeback", amount=-8153)
+            self.notification(subscription, 9, status="chargeback", amount=-8301)
         )
 
         self.assertEqual(self.payment().state, "manual")
@@ -560,7 +560,7 @@ class PayrexxCheckoutTests(PaymentTestCase):
         url = reverse("payment:payrexx_gateway", args=[subscription.usi, "card"])
         # The package exports the view under the name of its module
         view = importlib.import_module("payment.views.payrexx_gateway_view")
-        created = ("https://example.com/pay", 1, 81.53)
+        created = ("https://example.com/pay", 1, 83.01)
         with patch.object(view, "create_gateway", return_value=created) as create:
             return self.client.post(url), create
 
