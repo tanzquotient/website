@@ -16,6 +16,7 @@ from django.db.models import (
 )
 from django.template.defaultfilters import date as format_date
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django_resized import ResizedImageField
 from djangocms_text.fields import HTMLField
@@ -192,7 +193,15 @@ class Event(TranslatableModel):
         return {r.user for r in self.registrations.all()}
 
     def registration_possible(self) -> bool:
-        return self.registration_enabled and not self.fully_booked()
+        return (
+            self.registration_enabled
+            and not self.is_over()
+            and not self.is_cancelled()
+            and not self.fully_booked()
+        )
+
+    def is_over(self) -> bool:
+        return (self.date_to or self.date) < timezone.localdate()
 
     def detail_url(self) -> str:
         return reverse("events:detail", kwargs={"event_id": self.id})

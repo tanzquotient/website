@@ -12,6 +12,8 @@ from django.contrib import admin
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
 from djangocms_text.fields import HTMLField
@@ -198,6 +200,10 @@ class Course(TranslatableModel):
         super().save(*args, **kwargs)
 
     def clean(self):
+        # it is ticked by default, which must not block creating a course
+        if self._state.adding and not self.type.predecessors.exists():
+            self.early_signup = False
+
         if self.early_signup and not self.type.predecessors.exists():
             # disallow enabling early signup altogether
             raise ValidationError(
@@ -886,6 +892,8 @@ class Course(TranslatableModel):
         from courses.models import LessonOccurrence
 
         occurrences = self.get_lesson_occurrences()
+        history = self._recorded_history(occurrences)
+        occurrences = self._without_replaced(occurrences, history)
         for occurrence in occurrences:
             # create lesson occurrences if they don't exist
             lesson_occurrence, _ = LessonOccurrence.objects.get_or_create(
@@ -900,12 +908,71 @@ class Course(TranslatableModel):
 
         # delete extra lesson occurrences if they don't exist anymore
         # get all lesson occurrences for the course
-        course_lesson_occurrences = LessonOccurrence.objects.filter(course=self)
+        course_lesson_occurrences = LessonOccurrence.objects.filter(
+            course=self
+        ).exclude(pk__in=[lesson.pk for lesson in history])
         for occurrence in occurrences:
             course_lesson_occurrences = course_lesson_occurrences.exclude(
                 start=occurrence.start, end=occurrence.end
             )
         course_lesson_occurrences.delete()
+
+    def _recorded_history(
+        self, scheduled: list[LessonOccurrenceData]
+    ) -> list[LessonOccurrence]:
+        """
+        Past lessons with attendance or teacher records which the schedule no longer
+        contains, for example after the weekly time changed. They did take place.
+        Dates that were cancelled or changed one by one are not kept.
+        """
+        from courses.models import LessonOccurrence, PeriodCancellation
+
+        past = (
+            LessonOccurrence.objects.filter(course=self, start__lte=timezone.now())
+            .filter(Q(attendances__isnull=False) | Q(teachers__isnull=False))
+            .distinct()
+        )
+        times = {(o.start, o.end) for o in scheduled}
+        explicit = {
+            exception.date
+            for lesson in self.regular_lessons.all()
+            for exception in lesson.exceptions.all()
+        }
+        if period := self.get_period():
+            explicit |= set(
+                PeriodCancellation.objects.filter(period=period).values_list(
+                    "date", flat=True
+                )
+            )
+        if self.room:
+            explicit |= set(self.room.cancellations.values_list("date", flat=True))
+        return [
+            lesson
+            for lesson in past
+            if (lesson.start, lesson.end) not in times
+            and timezone.localdate(lesson.start) not in explicit
+        ]
+
+    def _without_replaced(
+        self,
+        scheduled: list[LessonOccurrenceData],
+        history: list[LessonOccurrence],
+    ) -> list[LessonOccurrenceData]:
+        """Don't add a second past lesson in a week whose old one is kept"""
+        existing = set(self.lesson_occurrences.values_list("start", "end"))
+        replaced = Counter(
+            timezone.localdate(lesson.start).isocalendar()[:2] for lesson in history
+        )
+        now = timezone.now()
+        result = []
+        for occurrence in scheduled:
+            week = timezone.localdate(occurrence.start).isocalendar()[:2]
+            is_new = (occurrence.start, occurrence.end) not in existing
+            if is_new and occurrence.start <= now and replaced[week] > 0:
+                replaced[week] -= 1
+                continue
+            result.append(occurrence)
+        return result
 
     def get_lesson_occurrences(self) -> list[LessonOccurrenceData]:
         return [
