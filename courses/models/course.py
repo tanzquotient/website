@@ -620,9 +620,7 @@ class Course(TranslatableModel):
         from courses.models import Rejection
 
         latest_rejection = (
-            Rejection.objects.filter(
-                subscription__course=self, subscription__user=user
-            )
+            Rejection.objects.filter(subscription__course=self, subscription__user=user)
             .order_by("pk")
             .last()
         )

@@ -231,7 +231,6 @@ def reject_subscription(
             mail_sent=True,
         ).exists()
     ):
-
         # save if we sent the mail
         c.mail = send_rejection(subscription, reason)
         c.mail_sent = c.mail is not None
