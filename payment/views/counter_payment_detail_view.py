@@ -38,5 +38,14 @@ class CounterPaymentDetailView(FormView):
                 messages.SUCCESS,
                 "USI " + usi + " " + _("successfully marked as paid."),
             )
+        else:
+            messages.add_message(
+                self.request,
+                messages.WARNING,
+                "USI "
+                + usi
+                + " "
+                + _("could not be marked as paid. Only confirmed registrations can."),
+            )
 
         return super().form_valid(form)

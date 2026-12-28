@@ -42,7 +42,7 @@ def send_group_email(group_email: GroupEmail) -> None:
             unsubscribe_context = GroupDefinitions.GET_INVOLVED.name
 
     BATCH_SIZE = 100
-    user_qs = group_email.target_group.user_set.all()
+    user_qs = group_email.get_recipients()
     user_count = user_qs.count()
     for i in range(0, user_count, BATCH_SIZE):
         batch = list(user_qs[i : i + BATCH_SIZE])

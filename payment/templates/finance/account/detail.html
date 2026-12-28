@@ -68,7 +68,7 @@
                             {% endif %}
                         </td>
                         <td>
-                            <textarea class="form-control"  style="width: 100%;" name="comment-{{ p.id }}" id="comment-{{ p.id }}" rows="2">{{ p.comment|default:""|safe }}</textarea>
+                            <textarea class="form-control"  style="width: 100%;" name="comment-{{ p.id }}" id="comment-{{ p.id }}" rows="2">{{ p.comment|default:"" }}</textarea>
                         </td>
                     </tr>
                 {% endfor %}

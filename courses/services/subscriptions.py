@@ -3,7 +3,7 @@ from collections.abc import Iterable
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -186,7 +186,7 @@ def reject_subscription(
     subscription: Subscribe, reason: str | None = None, send_email: bool = True
 ) -> None:
     """sends a rejection mail if subscription is rejected (by some other method)
-    and no rejection mail was sent before"""
+    and no rejection mail was sent since the user signed up"""
     if subscription.partner is not None:
         partner_subscription = subscription.get_partner_subscription()
         with reversion.create_revision():
@@ -220,13 +220,17 @@ def reject_subscription(
 
     subscription.course.update_waiting_list()
 
+    # a subscription is reused when the user signs up again, older mails don't count
+    signed_up = subscription.date
     if (
         send_email
         and not models.Rejection.objects.filter(
-            subscription=subscription, mail_sent=True
+            Q(mail__created__gte=signed_up)
+            | Q(mail=None, date__gte=timezone.localdate(signed_up)),
+            subscription=subscription,
+            mail_sent=True,
         ).exists()
     ):
-        # if ensures that no mail was ever sent due to a rejection to this user
 
         # save if we sent the mail
         c.mail = send_rejection(subscription, reason)

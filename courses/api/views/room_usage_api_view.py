@@ -212,6 +212,7 @@ class RoomUsageApiView(APIView):
                 start__gte=start_dt,
                 end__lte=end_dt,
             )
+            .exclude(course__cancelled=True)
             .order_by("start")
             .all()
         )

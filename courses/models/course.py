@@ -576,14 +576,13 @@ class Course(TranslatableModel):
                     with reversion.create_revision():
                         s.state = SubscribeState.NEW
                         partner_s = s.get_partner_subscription()
-                        partner_s.state = SubscribeState.NEW
+                        if partner_s.state == SubscribeState.WAITING_LIST:
+                            partner_s.state = SubscribeState.NEW
                         s.save()
                         partner_s.save()
                         promoted_partner_ids.add(partner_s.pk)
 
                         reversion.set_comment("Promoted from waiting list")
-                else:
-                    break
 
     def user_can_subscribe(self, user: User, partner_is_staff: bool = False) -> bool:
         # check whether an user can subscribe for a course
@@ -620,11 +619,17 @@ class Course(TranslatableModel):
         ).exists()
         from courses.models import Rejection
 
-        user_cancelled = Rejection.objects.filter(
-            subscription__course=self,
-            subscription__user=user,
-            reason=RejectionReason.USER_CANCELLED,
-        ).exists()
+        latest_rejection = (
+            Rejection.objects.filter(
+                subscription__course=self, subscription__user=user
+            )
+            .order_by("pk")
+            .last()
+        )
+        user_cancelled = (
+            latest_rejection is not None
+            and latest_rejection.reason == RejectionReason.USER_CANCELLED
+        )
 
         return not (rejection_exists and not user_cancelled)
 

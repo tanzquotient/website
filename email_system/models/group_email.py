@@ -67,7 +67,7 @@ class GroupEmail(TranslatableModel):
         return self.generated_emails.exists()
 
     def get_recipients(self):
-        return self.target_group.user_set.all()
+        return self.target_group.user_set.filter(is_active=True)
 
     def __str__(self):
         return (
