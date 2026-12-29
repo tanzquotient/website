@@ -36,7 +36,9 @@ class Offering(TranslatableModel):
     )
     display = models.BooleanField(
         default=False,
-        help_text="Defines if this offering should be displayed on the Website.",
+        help_text="Shows this offering to everyone on the website. Past offerings "
+        "appear in the archive even if unticked. Does not control sign-up "
+        '(see "active").',
     )
     active = models.BooleanField(
         default=False,
@@ -61,7 +63,10 @@ class Offering(TranslatableModel):
     )
     preview = models.BooleanField(
         default=False,
-        help_text="Defines if the offering should be displayed as preview",
+        help_text="Lists this offering on /courses/preview/ (staff only), even if "
+        '"display" is off, including courses hidden individually. Also adds a '
+        '"Preview" badge to the offering title wherever it is shown, so untick it '
+        "if the badge should no longer appear publicly.",
     )
     group_into_sections = models.BooleanField(
         default=True,

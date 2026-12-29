@@ -76,8 +76,9 @@ class Course(TranslatableModel):
     )
     display = models.BooleanField(default=True)
     display.help_text = (
-        "Defines if this course should be displayed on the Website "
-        "(if checked, course is displayed if offering is displayed)."
+        "Defines if this course should be displayed on the website (only if the "
+        "offering is displayed too). The staff preview page shows it either way "
+        'if the offering has "preview" ticked.'
     )
     active = models.BooleanField(default=True)
     active.help_text = (
